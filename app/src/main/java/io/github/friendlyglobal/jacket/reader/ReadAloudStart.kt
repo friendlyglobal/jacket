@@ -78,17 +78,21 @@ internal class SpokenFile(val blocks: List<Content.TextElement>) {
  * is gone through), so the last few are kept: the voice stays in a file for a chapter at a time.
  */
 internal class SpokenFiles(private val publication: Publication) {
-    private val kept = LinkedHashMap<String, SpokenFile>()
+    @Volatile
+    private var kept: Map<String, SpokenFile> = emptyMap()
     private val reading = Mutex()
 
-    suspend fun of(file: Url, mediaType: MediaType): SpokenFile = reading.withLock {
+    suspend fun of(file: Url, mediaType: MediaType): SpokenFile {
         val name = file.removeFragment().toString()
-        kept[name]?.let { return@withLock it }
-        SpokenFile(publication.textBlocks(file, mediaType)).also { read ->
-            // A file that couldn't be read just now (the book is closing, say) isn't kept as empty.
-            if (read.blocks.isNotEmpty()) {
-                kept[name] = read
-                if (kept.size > KEPT) kept.remove(kept.keys.first())
+        // One that is here is had at once, even while another is being read (the next chapter, say).
+        kept[name]?.let { return it }
+        return reading.withLock {
+            kept[name] ?: SpokenFile(publication.textBlocks(file, mediaType)).also { read ->
+                // A file that couldn't be read just now (the book is closing, say) isn't kept as empty.
+                if (read.blocks.isNotEmpty()) {
+                    val all = kept + (name to read)
+                    kept = if (all.size > KEPT) all - all.keys.first() else all
+                }
             }
         }
     }
