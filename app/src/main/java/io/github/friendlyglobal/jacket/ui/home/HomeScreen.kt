@@ -102,6 +102,7 @@ import io.github.friendlyglobal.jacket.R
 import io.github.friendlyglobal.jacket.data.Book
 import io.github.friendlyglobal.jacket.data.LibrarySort
 import io.github.friendlyglobal.jacket.data.LibraryState
+import io.github.friendlyglobal.jacket.data.READ_DAY_MS
 import io.github.friendlyglobal.jacket.data.readingStreak
 import io.github.friendlyglobal.jacket.reader.Aloud
 import io.github.friendlyglobal.jacket.importer.BookImporter
@@ -222,6 +223,7 @@ fun HomeScreen(
     // A collection shows all its books, finished or not; the shelves split the rest.
     val collection = state.settings.collection?.let { id -> state.collections.firstOrNull { it.id == id } }
     val source = if (collection != null) state.books else shelf
+    val hasRead = stats && remember(state.reading) { state.reading.values.any { it >= READ_DAY_MS } }
     val shown = remember(source, state.settings.sort, query, collection) { arrangeShelf(source, state.settings.sort, query, collection?.id) }
     val scope = rememberCoroutineScope()
 
@@ -371,8 +373,8 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(if (wide) 16.dp else CoverGap),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                // Your reading, once there is any, unless the reader has it switched off.
-                if (stats && !short && state.reading.isNotEmpty()) {
+                // Your reading, from the first minute of it, unless the reader has it switched off.
+                if (hasRead && !short) {
                     item(key = "reading", span = { GridItemSpan(maxLineSpan) }) {
                         ReadingPanel(state, wide, if (wide) 16.dp else CoverGap, onReading, Modifier.animateItem())
                     }
