@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.concurrent.thread
 
 /**
  * The natural voices: which there are, which are on this phone, and which one reads a given
@@ -58,6 +59,20 @@ class Voices(private val context: Context) {
     /** The speech kept on this phone: made ahead while it charged, and what the cloud voice was paid for. */
     internal val prepared = SpeechShelves(File(context.noBackupFilesDir, "speech/made"), MOST_PREPARED_BYTES)
     internal val bought = SpeechShelves(File(context.noBackupFilesDir, "speech/bought"), MOST_BOUGHT_BYTES)
+
+    /** The listener has removed the cloud voice's key: what it spoke goes with it. */
+    internal fun forgetCloud() {
+        cloud.forget()
+        thread(name = "jacket-speech-tidy") { bought.clear() }
+    }
+
+    /** The library holds [bookIds] now: speech kept for any other book goes. */
+    fun keepSpeechOf(bookIds: Collection<String>) {
+        thread(name = "jacket-speech-tidy") {
+            prepared.keepOnly(bookIds)
+            bought.keepOnly(bookIds)
+        }
+    }
 
     /**
      * The packs ready to speak, by id: those that came inside the app, those downloaded and

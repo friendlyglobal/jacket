@@ -78,7 +78,9 @@
     <string name="library_shelf_finished_count">Bitenler · %1$d</string>
     <string name="library_search_placeholder">Başlık ve yazar arayın</string>
     <string name="library_clear_search">Aramayı temizle</string>
+    <string name="library_sort">Kitapları sırala</string>
     <string name="library_more_options">Diğer seçenekler</string>
+    <string name="pane_resize">Bölmeleri yeniden boyutlandır</string>
     <string name="library_add_file_again">Dosyayı tekrar ekle</string>
     <string name="library_finished_badge">Bitti</string>
     <string name="library_new_badge">Yeni</string>
@@ -98,7 +100,7 @@
     <string name="library_empty_message">Bir EPUB, PDF, FB2, CBZ çizgi roman veya metin dosyası ekleyin. Jacket özel bir kopya saklar ve siz okurken kitabın kapağını dış ekranda ya da kapak ekranı widget\'ında gösterir.</string>
     <string name="onboarding_next">İleri</string>
     <string name="onboarding_skip">Atla</string>
-    <string name="onboarding_private">Kitaplarınız bu telefonda kalır. Jacket hesap gerektirmez ve yalnızca siz istediğinizde bir ses indirmek için internete bağlanır.</string>
+    <string name="onboarding_private">Kitaplarınız bu telefonda kalır. Jacket hesap gerektirmez ve yalnızca siz istediğinizde, bir ses için internete bağlanır.</string>
 
     <string name="settings_title">Ayarlar</string>
     <string name="settings_subtitle">Profil, kapak ekranı ve okuma</string>

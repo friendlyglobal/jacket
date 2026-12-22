@@ -50,6 +50,7 @@ import io.github.friendlyglobal.jacket.ui.JacketIcons
 import io.github.friendlyglobal.jacket.ui.rememberHaptics
 import io.github.friendlyglobal.jacket.voice.PackVoice
 import io.github.friendlyglobal.jacket.voice.VoiceGender
+import io.github.friendlyglobal.jacket.voice.CLOUD_PACK
 import io.github.friendlyglobal.jacket.voice.VoiceRef
 import io.github.friendlyglobal.jacket.voice.accentFor
 import io.github.friendlyglobal.jacket.voice.languageKey
@@ -73,6 +74,9 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** What a natural voice is called: "Female voice 2", or its maker's name for it where that says more. */
@@ -149,9 +153,13 @@ fun VoicePicker(
     val downloadStates by voices.downloads.states.collectAsStateWithLifecycle()
     var offering by remember { mutableStateOf<VoiceRef?>(null) }
 
-    // Where a language has a voice with the reader's own accent (Brazil's Portuguese), a voice
-    // picked here is picked for this language: the reader's own for it alone, any other for every
-    // book and, whatever its accent, for this language too.
+    // The cloud voice picked for this language, if one was, and its sheet.
+    var cloudOpen by remember { mutableStateOf(false) }
+    val picked = remember(key, settings.voice, settings.voices) { VoiceRef.parse(settings.voices[key] ?: settings.voice)?.takeIf { it.pack == CLOUD_PACK } }
+
+    // Where a language has a voice with the reader's own accent (Brazil's Portuguese), one with
+    // another accent picked here is picked for every book and, whatever its accent, for this
+    // language too. One that speaks this language alone is picked for it, and leaves the rest be.
     val own = remember(language) { voices.packs.filter { it.speaks(key) && it.hasAccentOf(accentFor(language)) }.map { it.id } }
     val choose = { value: String ->
         haptics.tick()
@@ -159,8 +167,8 @@ fun VoicePicker(
         onSettings { s ->
             when {
                 key in s.voices -> s.copy(voices = s.voices + (key to value))
-                pack != null && pack in own -> s.copy(voices = s.voices + (key to value))
-                pack != null && own.isNotEmpty() -> s.copy(voice = value, voices = s.voices + (key to value))
+                pack != null && voices.pack(pack)?.languages?.size == 1 -> s.copy(voices = s.voices + (key to value))
+                pack != null && own.isNotEmpty() && pack !in own && pack != CLOUD_PACK -> s.copy(voice = value, voices = s.voices + (key to value))
                 else -> s.copy(voice = value)
             }
         }
@@ -194,7 +202,7 @@ fun VoicePicker(
         }
 
         val natural = remember(language) { voicesFor(language, voices.packs) }
-        val count = natural.size + 1
+        val count = natural.size + 2
         Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
             SegmentedListItem(
                 selected = current == null,
@@ -252,13 +260,16 @@ fun VoicePicker(
                             coming.downloading -> stringResource(R.string.voice_downloading, percentText(coming.progress))
                             else -> stringResource(R.string.voice_pack_size, sizeText(coming.left.takeIf { it > 0 } ?: pack.bytes))
                         }
-                        NaturalTag(pack.accents[key], status)
+                        // (The accent is told where it isn't the reader's own: that one goes without saying.)
+                        NaturalTag(pack.accents[key].takeUnless { pack.id in own }, status)
                     },
                     trailingContent = if (selected) {
                         { Icon(JacketIcons.Check, null) }
                     } else null,
                 ) { Text(name) }
             }
+
+            CloudVoiceRow(picked, reading = current != null && current == picked, index = count - 1, count = count) { haptics.tick(); cloudOpen = true }
         }
 
         if (natural.isEmpty() && voices.packs.isNotEmpty() && named.isNotEmpty()) {
@@ -328,6 +339,13 @@ fun VoicePicker(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp),
             )
+            if (picked != null) {
+                Text(
+                    stringResource(R.string.cloud_private),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                )
+            }
             TextButton(onClick = { haptics.tick(); about = true }, modifier = Modifier.padding(top = 2.dp)) {
                 Text(stringResource(R.string.voice_about))
             }
@@ -353,6 +371,26 @@ fun VoicePicker(
                 }
             },
             confirmButton = { TextButton(onClick = { about = false }) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
+
+    if (cloudOpen) {
+        CloudVoiceSheet(
+            language = language,
+            chosen = picked,
+            previewer = previewer,
+            haptics = haptics,
+            onChoose = { choose(it.toString()) },
+            // Every choice of a cloud voice goes with the key: Jacket picks again, among those on the phone.
+            onForget = {
+                onSettings { s ->
+                    s.copy(
+                        voice = s.voice?.takeUnless { VoiceRef.parse(it)?.pack == CLOUD_PACK },
+                        voices = s.voices.filterValues { VoiceRef.parse(it)?.pack != CLOUD_PACK },
+                    )
+                }
+            },
+            onGone = { cloudOpen = false },
         )
     }
 
@@ -391,28 +429,24 @@ private val EXTRA_LANGUAGES = listOf("zh", "he", "th", "nb", "ca", "fa", "bn", "
 
 /**
  * The small "Natural" mark on a voice that isn't the phone's: a plain word, like any other detail;
- * with its accent where the language has several ("Natural · Portugal accent"), and, for one not on
+ * with its accent where the language has several ("Natural · Brazil accent"), and, for one not on
  * the phone yet, its download ("Natural · 145 MB download").
  */
 @Composable
 private fun NaturalTag(accent: String?, status: String? = null) {
     val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     val region = remember(accent, locale) { accent?.let { Locale("", it).getDisplayCountry(locale) }?.takeIf { it.isNotBlank() } }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.voice_natural), color = MaterialTheme.colorScheme.primary)
-        if (region != null) {
-            Text(
-                stringResource(R.string.separator) + stringResource(R.string.voice_accent, region),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (status != null) {
-            Text(
-                stringResource(R.string.separator) + status,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+    val dot = stringResource(R.string.separator)
+    val natural = stringResource(R.string.voice_natural)
+    val from = region?.let { stringResource(R.string.voice_accent, it) }
+    val scheme = MaterialTheme.colorScheme
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = scheme.primary)) { append(natural) }
+            listOfNotNull(from, status).forEach { append(dot + it) }
+        },
+        color = scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** "What language is this book in?", for a book that says the wrong one or none. */

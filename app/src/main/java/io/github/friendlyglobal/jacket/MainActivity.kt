@@ -1,5 +1,7 @@
 package io.github.friendlyglobal.jacket
 
+import io.github.friendlyglobal.jacket.ui.LocalUprightFold
+import io.github.friendlyglobal.jacket.ui.roomForTwoPanes
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -73,7 +75,7 @@ import io.github.friendlyglobal.jacket.ui.home.HomeScreen
 import io.github.friendlyglobal.jacket.ui.home.Onboarding
 import io.github.friendlyglobal.jacket.ui.home.YourReadingScreen
 import io.github.friendlyglobal.jacket.ui.home.heroBook
-import io.github.friendlyglobal.jacket.ui.home.libraryPaneWidth
+import io.github.friendlyglobal.jacket.ui.rememberUprightFold
 import io.github.friendlyglobal.jacket.ui.home.onFinishedShelf
 import io.github.friendlyglobal.jacket.ui.Foldables
 import io.github.friendlyglobal.jacket.ui.rememberFoldable
@@ -117,7 +119,10 @@ class MainActivity : AppCompatActivity() {
         outer = OuterDisplay(this) { OuterCoverHost(bookId = outer.bookId) }
         if (savedInstanceState == null) handle(intent)
         setContent {
-            JacketRoot(outer, openRequests, listenRequests, importing, reports, onImport = { importUris(it) }, onSample = ::openSample)
+            // Where an open foldable parts what lies side by side, for every screen (see Panes.kt).
+            CompositionLocalProvider(LocalUprightFold provides rememberUprightFold().value) {
+                JacketRoot(outer, openRequests, listenRequests, importing, reports, onImport = { importUris(it) }, onSample = ::openSample)
+            }
         }
     }
 
@@ -273,6 +278,7 @@ private fun JacketRoot(
 ) {
     val library = LocalContext.current.library
     val readAloud = LocalContext.current.listening
+    val voices = LocalContext.current.voices
     val resources = LocalResources.current
     val haptics = rememberHaptics()
     val state by library.state.collectAsStateWithLifecycle()
@@ -297,7 +303,7 @@ private fun JacketRoot(
     // Kept here so closing a book can bring the place its cover lands into view.
     val libraryGrid = rememberLazyGridState()
     // Wide enough that the book you're reading has a pane of its own beside the shelves.
-    val libraryTwoPane = libraryPaneWidth() != null
+    val libraryTwoPane = roomForTwoPanes()
 
     val openBook = state.find(destination.takeIf { it.startsWith(READ) }?.removePrefix(READ))
     // Where the open book's cover took off from in the library, then where it will land.
@@ -549,7 +555,10 @@ private fun JacketRoot(
                                             foldable = foldable,
                                             onOpen = { book, spot -> open(book.id, spot) },
                                             onShowOnCover = { library.setCurrent(it.id) },
-                                            onDelete = { library.delete(it.id) },
+                                            onDelete = {
+                                                library.delete(it.id)
+                                                voices.keepSpeechOf(library.state.value.books.map { book -> book.id })
+                                            },
                                             onSort = { sort -> library.updateSettings { it.copy(sort = sort) } },
                                             onOpenSettings = { destination = SETTINGS },
                                             missing = missing,
@@ -563,6 +572,9 @@ private fun JacketRoot(
                                             // on its cover, and is paused and taken up again from here.
                                             aloud = readAloud.aloud(),
                                             onAloud = { play -> if (play) readAloud.play() else readAloud.pause() },
+                                            onAloudBack = { readAloud.skip(-1) },
+                                            onAloudStop = { readAloud.stop() },
+                                            onSplit = { split -> library.updateSettings { it.copy(librarySplit = split) } },
                                             organizer = library,
                                             remembered = remembered,
                                             onForgetPassword = { book ->

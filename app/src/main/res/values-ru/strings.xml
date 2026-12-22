@@ -83,7 +83,9 @@
     <string name="library_shelf_finished_count">Прочитано · %1$d</string>
     <string name="library_search_placeholder">Поиск по названию и автору</string>
     <string name="library_clear_search">Очистить поиск</string>
+    <string name="library_sort">Сортировать книги</string>
     <string name="library_more_options">Другие параметры</string>
+    <string name="pane_resize">Изменить размер панелей</string>
     <string name="library_add_file_again">Добавить файл заново</string>
     <string name="library_finished_badge">Прочитано</string>
     <string name="library_new_badge">Новая</string>
@@ -103,7 +105,7 @@
     <string name="library_empty_message">Добавьте файл EPUB, PDF, FB2, комикс CBZ или текстовый файл. Jacket хранит личную копию и, пока вы читаете, показывает обложку на внешнем экране или в виджете внешнего экрана.</string>
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_skip">Пропустить</string>
-    <string name="onboarding_private">Ваши книги остаются на этом телефоне. Jacket не требует аккаунта и выходит в интернет, только чтобы по вашей просьбе скачать голос.</string>
+    <string name="onboarding_private">Ваши книги остаются на этом телефоне. Jacket не требует аккаунта и выходит в интернет только за голосом, по вашей просьбе.</string>
 
     <string name="settings_title">Настройки</string>
     <string name="settings_subtitle">Профиль, внешний экран и чтение</string>

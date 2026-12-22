@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">क्लाउड आवाज़</string>
+    <string name="cloud_voice_description">Google की आवाज़ें, आपकी अपनी कुंजी से। इंटरनेट चाहिए।</string>
+    <string name="cloud_voice_tag">क्लाउड, Google से</string>
+    <string name="cloud_voice_female">महिला</string>
+    <string name="cloud_voice_male">पुरुष</string>
+    <string name="cloud_setup_body">Google की सबसे स्वाभाविक आवाज़ें आपकी किताबें पढ़ सकती हैं, उस Google Cloud कुंजी से जिसे आप अपने खाते में बनाते हैं।</string>
+    <string name="cloud_setup_sends">पढ़ा जाने वाला हर वाक्य आपकी कुंजी के साथ इंटरनेट से Google को भेजा जाता है। इसके अलावा कुछ नहीं भेजा जाता, और यह किसी और को नहीं मिलता। फ़ोन की आवाज़ें पहले की तरह ही निजी रहती हैं।</string>
+    <string name="cloud_setup_cost">Google हर महीने %1$s अक्षर मुफ़्त देता है, यानी लगभग दो उपन्यास, और उससे ज़्यादा का पैसा आपके खाते से लेता है। जब तक आप कुछ और न कहें, Jacket वहीं रुक जाता है।</string>
+    <string name="cloud_setup_how">Google Cloud में Text-to-Speech API चालू करें और एक API कुंजी बनाएँ। फिर उसे यहाँ चिपकाएँ।</string>
+    <string name="cloud_open_google">Google Cloud खोलें</string>
+    <string name="cloud_key">API कुंजी</string>
+    <string name="cloud_key_stays">इसी फ़ोन में एन्क्रिप्ट करके रखी जाती है, और किसी बैकअप में नहीं।</string>
+    <string name="cloud_use_key">यह कुंजी इस्तेमाल करें</string>
+    <string name="cloud_checking">कुंजी जाँची जा रही है…</string>
+    <string name="cloud_key_ending">%1$s पर ख़त्म होने वाली कुंजी</string>
+    <string name="cloud_used">इस महीने %2$s में से %1$s मुफ़्त अक्षर इस्तेमाल हुए, इसी फ़ोन की गिनती के अनुसार</string>
+    <string name="cloud_stop_at_free">मुफ़्त सीमा पर रुकें</string>
+    <string name="cloud_stop_description">इनके ख़त्म होने पर फ़ोन की कोई आवाज़ आगे पढ़ती है।</string>
+    <string name="cloud_remove_key">कुंजी हटाएँ</string>
+    <string name="cloud_not_in_language">Google की आवाज़ें %1$s नहीं बोलतीं।</string>
+    <string name="cloud_private">क्लाउड आवाज़ इसका अपवाद है: जब वह पढ़ती है, तो हर वाक्य आपकी कुंजी के साथ Google को भेजा जाता है।</string>
+    <string name="cloud_problem_unreachable">Google से संपर्क नहीं हो सका। अपना कनेक्शन देखें।</string>
+    <string name="cloud_problem_key">Google इस कुंजी को नहीं पहचानता। देखें कि यह पूरी कॉपी हुई है।</string>
+    <string name="cloud_problem_not_allowed">यह कुंजी Text-to-Speech API इस्तेमाल नहीं कर सकती। इसे Google Cloud में चालू करें और कुंजी को इसकी अनुमति दें।</string>
+    <string name="cloud_problem_quota">Google के अनुसार यह कुंजी अभी अपनी सीमा पर पहुँच गई है। बाद में फिर से कोशिश करें।</string>
+    <string name="cloud_problem_refused">Google इसे नहीं बोल सका। कोई और आवाज़ आज़माएँ।</string>
+    <string name="cloud_problem_limit">इस महीने के मुफ़्त अक्षर ख़त्म हो गए हैं। अगले महीने तक फ़ोन की कोई आवाज़ पढ़ेगी।</string>
+    <string name="cloud_reads_on">क्लाउड आवाज़ तक पहुँच नहीं है। अब %1$s आगे पढ़ेगी।</string>
+    <string name="prepare_title">चार्ज होते समय तैयार करें</string>
+    <string name="prepare_description">जब फ़ोन चार्ज होता है, तो आवाज़ आपकी सुनी जा रही किताब के अगले कुछ घंटे तैयार कर लेती है। वह सबसे अच्छी सुनाई देती है, और सुनने में कम बैटरी लगती है।</string>
+    <string name="prepare_size">इस फ़ोन पर %1$s तैयार</string>
+</resources>

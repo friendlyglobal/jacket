@@ -1,5 +1,6 @@
 package io.github.friendlyglobal.jacket.ui.home
 
+import io.github.friendlyglobal.jacket.ui.AdaptiveSheet
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -11,6 +12,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -19,6 +21,8 @@ import androidx.compose.ui.semantics.role
 import io.github.friendlyglobal.jacket.ui.spoken
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,12 +50,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -194,10 +196,14 @@ fun FreeBooksScreen(state: LibraryState, onBack: () -> Unit, onOpen: (Book) -> U
             )
         },
     ) { padding ->
+        val side = LocalLayoutDirection.current
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 112.dp),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 4.dp, bottom = padding.calculateBottomPadding() + 32.dp),
+            contentPadding = PaddingValues(
+                start = padding.calculateStartPadding(side) + 16.dp, end = padding.calculateEndPadding(side) + 16.dp,
+                top = padding.calculateTopPadding() + 4.dp, bottom = padding.calculateBottomPadding() + 32.dp,
+            ),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
@@ -322,7 +328,7 @@ private fun FreeBookTile(book: FreeBook, added: Boolean, haptics: Haptics, modif
 @Composable
 private fun FreeBookSheet(book: FreeBook, added: Boolean, haptics: Haptics, onDismiss: () -> Unit, onDownload: () -> Unit, onOpen: () -> Unit) {
     val context = LocalContext.current
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AdaptiveSheet(onGone = onDismiss, fullHeight = true) {
         Column(Modifier.navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 FreeCover(book, Modifier.width(112.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)))

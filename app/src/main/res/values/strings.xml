@@ -63,6 +63,10 @@
     <string name="layout_scroll">Scroll</string>
 
     <!-- Library sort orders -->
+    <!-- Said by a screen reader: the handle between two panes on a wide screen, dragged to make either wider -->
+    <string name="pane_resize">Resize panes</string>
+    <!-- The button that opens the choice of order; followed by the one in use: "Sort books, Recent" -->
+    <string name="library_sort">Sort books</string>
     <string name="sort_recent">Recent</string>
     <string name="sort_title">Title</string>
     <string name="sort_author">Author</string>
@@ -126,7 +130,7 @@
     <!-- Welcome, shown once before the first book (its other words are the library's and the settings' own) -->
     <string name="onboarding_next">Next</string>
     <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_private">Your books stay on this phone. Jacket has no account, and only goes online to download a voice when you ask.</string>
+    <string name="onboarding_private">Your books stay on this phone. Jacket has no account, and only goes online for a voice, when you ask.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

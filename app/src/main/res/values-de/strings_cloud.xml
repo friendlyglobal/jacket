@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">Cloud-Stimme</string>
+    <string name="cloud_voice_description">Googles Stimmen, mit einem eigenen Schlüssel. Braucht Internet.</string>
+    <string name="cloud_voice_tag">Cloud, von Google</string>
+    <string name="cloud_voice_female">Weiblich</string>
+    <string name="cloud_voice_male">Männlich</string>
+    <string name="cloud_setup_body">Googles natürlichste Stimmen können deine Bücher vorlesen, mit einem Google-Cloud-Schlüssel, den du in deinem eigenen Konto erstellst.</string>
+    <string name="cloud_setup_sends">Jeder gelesene Satz wird mit deinem Schlüssel über das Internet an Google gesendet. Sonst wird nichts gesendet, und niemand sonst bekommt ihn. Die Stimmen auf deinem Smartphone bleiben so privat wie bisher.</string>
+    <string name="cloud_setup_cost">Google schenkt dir %1$s Zeichen pro Monat, etwa zwei Romane, und stellt deinem Konto alles Weitere in Rechnung. Jacket hört dort auf, es sei denn, du sagst etwas anderes.</string>
+    <string name="cloud_setup_how">Aktiviere in Google Cloud die Text-to-Speech API und erstelle einen API-Schlüssel. Füge ihn dann hier ein.</string>
+    <string name="cloud_open_google">Google Cloud öffnen</string>
+    <string name="cloud_key">API-Schlüssel</string>
+    <string name="cloud_key_stays">Verschlüsselt auf diesem Smartphone gespeichert und in keiner Sicherung.</string>
+    <string name="cloud_use_key">Diesen Schlüssel verwenden</string>
+    <string name="cloud_checking">Schlüssel wird geprüft…</string>
+    <string name="cloud_key_ending">Schlüssel endet auf %1$s</string>
+    <string name="cloud_used">%1$s von %2$s kostenlosen Zeichen diesen Monat verbraucht, auf diesem Smartphone gezählt</string>
+    <string name="cloud_stop_at_free">Am kostenlosen Limit aufhören</string>
+    <string name="cloud_stop_description">Sind sie aufgebraucht, liest eine Stimme auf deinem Smartphone weiter.</string>
+    <string name="cloud_remove_key">Schlüssel entfernen</string>
+    <string name="cloud_not_in_language">Googles Stimmen sprechen diese Sprache nicht: %1$s.</string>
+    <string name="cloud_private">Die Cloud-Stimme ist die Ausnahme: Während sie liest, wird jeder Satz mit deinem Schlüssel an Google gesendet.</string>
+    <string name="cloud_problem_unreachable">Google ist nicht erreichbar. Prüfe deine Verbindung.</string>
+    <string name="cloud_problem_key">Google kennt diesen Schlüssel nicht. Prüfe, ob du ihn vollständig kopiert hast.</string>
+    <string name="cloud_problem_not_allowed">Dieser Schlüssel darf die Text-to-Speech API nicht nutzen. Aktiviere sie in Google Cloud und erlaube sie für den Schlüssel.</string>
+    <string name="cloud_problem_quota">Laut Google hat dieser Schlüssel vorerst sein Limit erreicht. Versuche es später erneut.</string>
+    <string name="cloud_problem_refused">Google konnte das nicht sprechen. Versuche eine andere Stimme.</string>
+    <string name="cloud_problem_limit">Die kostenlosen Zeichen dieses Monats sind aufgebraucht. Bis nächsten Monat liest eine Stimme auf deinem Smartphone.</string>
+    <string name="cloud_reads_on">Die Cloud-Stimme ist nicht erreichbar. %1$s liest weiter.</string>
+    <string name="prepare_title">Beim Laden vorbereiten</string>
+    <string name="prepare_description">Während dein Smartphone lädt, bereitet die Stimme die nächsten Stunden des Buchs vor, das du gerade hörst. So klingt sie am besten, und das Zuhören braucht weniger Akku.</string>
+    <string name="prepare_size">%1$s auf diesem Smartphone bereit</string>
+</resources>

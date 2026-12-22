@@ -80,7 +80,9 @@
     <string name="library_shelf_finished_count">Terminati · %1$d</string>
     <string name="library_search_placeholder">Cerca titoli e autori</string>
     <string name="library_clear_search">Cancella ricerca</string>
+    <string name="library_sort">Ordina i libri</string>
     <string name="library_more_options">Altre opzioni</string>
+    <string name="pane_resize">Ridimensiona i riquadri</string>
     <string name="library_add_file_again">Aggiungi di nuovo il file</string>
     <string name="library_finished_badge">Terminato</string>
     <string name="library_new_badge">Nuovo</string>
@@ -100,7 +102,7 @@
     <string name="library_empty_message">Aggiungi un EPUB, un PDF, un FB2, un fumetto CBZ o un file di testo. Jacket ne conserva una copia privata e ne mostra la copertina sullo schermo esterno, o in un widget, mentre leggi.</string>
     <string name="onboarding_next">Avanti</string>
     <string name="onboarding_skip">Salta</string>
-    <string name="onboarding_private">I tuoi libri restano su questo telefono. Jacket non ha account e va online solo per scaricare una voce, quando lo chiedi tu.</string>
+    <string name="onboarding_private">I tuoi libri restano su questo telefono. Jacket non ha account e va online solo per una voce, quando lo chiedi tu.</string>
 
     <string name="settings_title">Impostazioni</string>
     <string name="settings_subtitle">Profilo, schermo esterno e lettura</string>

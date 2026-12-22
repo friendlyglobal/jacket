@@ -1,5 +1,6 @@
 package io.github.friendlyglobal.jacket.ui.home
 
+import io.github.friendlyglobal.jacket.ui.AdaptiveSheet
 import android.graphics.Bitmap
 import android.icu.text.MeasureFormat
 import android.graphics.Canvas
@@ -47,13 +48,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -226,7 +225,7 @@ internal fun EditBookSheet(
         value = withContext(Dispatchers.IO) { Bitmaps.decodeFile(file, 600)?.asImageBitmap() }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AdaptiveSheet(onGone = onDismiss, fullHeight = true) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 24.dp).padding(bottom = 16.dp),
         ) {

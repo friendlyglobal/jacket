@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">クラウド音声</string>
+    <string name="cloud_voice_description">Google の音声を自分のキーで使います。インターネットが必要です。</string>
+    <string name="cloud_voice_tag">クラウド（Google）</string>
+    <string name="cloud_voice_female">女性</string>
+    <string name="cloud_voice_male">男性</string>
+    <string name="cloud_setup_body">Google の最も自然な音声で本を読み上げられます。自分のアカウントで作成した Google Cloud のキーを使います。</string>
+    <string name="cloud_setup_sends">読み上げる文は 1 文ずつ、あなたのキーでインターネット経由で Google に送信されます。それ以外は何も送信されず、ほかの誰にも渡りません。スマートフォンの中の音声は、これまでどおり外部に送信しません。</string>
+    <string name="cloud_setup_cost">Google では毎月 %1$s 文字（小説およそ 2 冊分）まで無料で、それを超えた分はあなたのアカウントに請求されます。設定を変えないかぎり、Jacket はそこで止まります。</string>
+    <string name="cloud_setup_how">Google Cloud で Text-to-Speech API を有効にし、API キーを作成して、ここに貼り付けてください。</string>
+    <string name="cloud_open_google">Google Cloud を開く</string>
+    <string name="cloud_key">API キー</string>
+    <string name="cloud_key_stays">このスマートフォンに暗号化して保存され、バックアップには含まれません。</string>
+    <string name="cloud_use_key">このキーを使う</string>
+    <string name="cloud_checking">キーを確認しています…</string>
+    <string name="cloud_key_ending">末尾が %1$s のキー</string>
+    <string name="cloud_used">今月の無料分 %2$s 文字のうち %1$s 文字を使用（このスマートフォンでの集計）</string>
+    <string name="cloud_stop_at_free">無料の上限で止める</string>
+    <string name="cloud_stop_description">使い切ると、スマートフォンの中の音声が続きを読みます。</string>
+    <string name="cloud_remove_key">キーを削除</string>
+    <string name="cloud_not_in_language">Google の音声は%1$sに対応していません。</string>
+    <string name="cloud_private">クラウド音声は例外です。読み上げ中は、1 文ずつあなたのキーで Google に送信されます。</string>
+    <string name="cloud_problem_unreachable">Google に接続できませんでした。接続を確認してください。</string>
+    <string name="cloud_problem_key">Google がこのキーを認識できません。すべてコピーされているか確認してください。</string>
+    <string name="cloud_problem_not_allowed">このキーでは Text-to-Speech API を使えません。Google Cloud で有効にし、キーに使用を許可してください。</string>
+    <string name="cloud_problem_quota">Google によると、このキーは現在上限に達しています。しばらくしてからお試しください。</string>
+    <string name="cloud_problem_refused">Google の音声で読み上げられませんでした。別の音声をお試しください。</string>
+    <string name="cloud_problem_limit">今月の無料分を使い切りました。来月まではスマートフォンの中の音声が読み上げます。</string>
+    <string name="cloud_reads_on">クラウド音声に接続できません。%1$sが続きを読みます。</string>
+    <string name="prepare_title">充電中に準備する</string>
+    <string name="prepare_description">充電している間に、聴いている本の数時間先までの音声を準備します。いちばん良い音質になり、聴くときの電池の消費も減ります。</string>
+    <string name="prepare_size">このスマートフォンに %1$s 準備済み</string>
+</resources>

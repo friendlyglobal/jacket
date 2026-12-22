@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">Хмарний голос</string>
+    <string name="cloud_voice_description">Голоси Google із вашим власним ключем. Потрібен інтернет.</string>
+    <string name="cloud_voice_tag">Хмара, від Google</string>
+    <string name="cloud_voice_female">Жіночий</string>
+    <string name="cloud_voice_male">Чоловічий</string>
+    <string name="cloud_setup_body">Найприродніші голоси Google можуть читати ваші книжки з ключем Google Cloud, який ви створюєте у своєму обліковому записі.</string>
+    <string name="cloud_setup_sends">Кожне прочитане речення надсилається до Google через інтернет із вашим ключем. Більше нічого не надсилається, і ніхто інший його не отримує. Голоси на телефоні залишаються такими ж приватними.</string>
+    <string name="cloud_setup_cost">Google дає безкоштовно %1$s символів на місяць, це приблизно два романи, а решта оплачується з вашого облікового запису. Jacket зупиниться на цьому, якщо ви не вирішите інакше.</string>
+    <string name="cloud_setup_how">У Google Cloud увімкніть Text-to-Speech API і створіть ключ API. Потім вставте його сюди.</string>
+    <string name="cloud_open_google">Відкрити Google Cloud</string>
+    <string name="cloud_key">Ключ API</string>
+    <string name="cloud_key_stays">Зберігається зашифрованим на цьому телефоні й не потрапляє до резервних копій.</string>
+    <string name="cloud_use_key">Використовувати цей ключ</string>
+    <string name="cloud_checking">Перевіряємо ключ…</string>
+    <string name="cloud_key_ending">Ключ закінчується на %1$s</string>
+    <string name="cloud_used">Використано безкоштовних символів цього місяця: %1$s із %2$s, за підрахунком цього телефона</string>
+    <string name="cloud_stop_at_free">Зупинитися на безкоштовному ліміті</string>
+    <string name="cloud_stop_description">Коли вони закінчаться, далі читає голос на телефоні.</string>
+    <string name="cloud_remove_key">Видалити ключ</string>
+    <string name="cloud_not_in_language">Голоси Google не розмовляють цією мовою: %1$s.</string>
+    <string name="cloud_private">Хмарний голос — виняток: поки він читає, кожне речення надсилається до Google із вашим ключем.</string>
+    <string name="cloud_problem_unreachable">Не вдалося зв’язатися з Google. Перевірте з’єднання.</string>
+    <string name="cloud_problem_key">Google не впізнає цей ключ. Перевірте, чи його скопійовано повністю.</string>
+    <string name="cloud_problem_not_allowed">Цей ключ не може використовувати Text-to-Speech API. Увімкніть його в Google Cloud і дозвольте ключу ним користуватися.</string>
+    <string name="cloud_problem_quota">За даними Google, цей ключ поки що вичерпав свій ліміт. Спробуйте пізніше.</string>
+    <string name="cloud_problem_refused">Google не зміг це вимовити. Спробуйте інший голос.</string>
+    <string name="cloud_problem_limit">Безкоштовні символи цього місяця закінчилися. До наступного місяця читає голос на телефоні.</string>
+    <string name="cloud_reads_on">Хмарний голос недоступний. Далі читає %1$s.</string>
+    <string name="prepare_title">Готувати під час заряджання</string>
+    <string name="prepare_description">Поки телефон заряджається, голос готує наступні години книжки, яку ви слухаєте. Так він звучить найкраще, а слухання менше витрачає батарею.</string>
+    <string name="prepare_size">Готово на цьому телефоні: %1$s</string>
+</resources>

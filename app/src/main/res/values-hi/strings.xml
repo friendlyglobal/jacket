@@ -78,7 +78,9 @@
     <string name="library_shelf_finished_count">पूरी हुईं · %1$d</string>
     <string name="library_search_placeholder">शीर्षक और लेखक खोजें</string>
     <string name="library_clear_search">खोज मिटाएँ</string>
+    <string name="library_sort">किताबें क्रम से लगाएँ</string>
     <string name="library_more_options">ज़्यादा विकल्प</string>
+    <string name="pane_resize">पैनल का आकार बदलें</string>
     <string name="library_add_file_again">फ़ाइल फिर से जोड़ें</string>
     <string name="library_finished_badge">पूरी हुई</string>
     <string name="library_new_badge">नई</string>
@@ -98,7 +100,7 @@
     <string name="library_empty_message">कोई EPUB, PDF, FB2, CBZ कॉमिक या टेक्स्ट फ़ाइल जोड़ें। Jacket उसकी एक निजी कॉपी रखता है और आपके पढ़ते समय उसका कवर बाहरी स्क्रीन पर या कवर-स्क्रीन विजेट में दिखाता है।</string>
     <string name="onboarding_next">आगे</string>
     <string name="onboarding_skip">छोड़ें</string>
-    <string name="onboarding_private">आपकी किताबें इसी फ़ोन में रहती हैं। Jacket में कोई खाता नहीं है, और यह सिर्फ़ आपके कहने पर आवाज़ डाउनलोड करने के लिए ऑनलाइन जाता है।</string>
+    <string name="onboarding_private">आपकी किताबें इसी फ़ोन में रहती हैं। Jacket में कोई खाता नहीं है, और यह सिर्फ़ आपके कहने पर, आवाज़ के लिए ऑनलाइन जाता है।</string>
 
     <string name="settings_title">सेटिंग</string>
     <string name="settings_subtitle">प्रोफ़ाइल, कवर स्क्रीन और पढ़ना</string>

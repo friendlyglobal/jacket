@@ -1,4 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The cloud voice (Google's, with a key of the listener's own) and the speech prepared while the phone charges. Plain words: no "engine", "model", "TTS" or "AI". Keep "Google Cloud", "Text-to-Speech API" and "API key" as Google writes them. -->
 <resources>
+    <!-- A voice that isn't on the phone but at Google, spoken over the internet. -->
+    <string name="cloud_voice">Cloud voice</string>
+    <string name="cloud_voice_description">Google\'s voices, with a key of your own. Needs the internet.</string>
+    <!-- Under a cloud voice's name. -->
+    <string name="cloud_voice_tag">Cloud, from Google</string>
+    <!-- Under a cloud voice's name: whose voice it sounds like. -->
+    <string name="cloud_voice_female">Female</string>
+    <string name="cloud_voice_male">Male</string>
+
+    <!-- Setting it up: what it is, what is sent, who pays, how to get a key. -->
+    <string name="cloud_setup_body">Google\'s most natural voices can read your books, with a Google Cloud key that you create in your own account.</string>
+    <string name="cloud_setup_sends">Each sentence it reads is sent to Google over the internet, with your key. Nothing else is sent, and nobody else gets it. Voices on your phone stay as private as ever.</string>
+    <!-- %1$s is a number, e.g. "1,000,000". -->
+    <string name="cloud_setup_cost">Google gives you %1$s characters free each month, about two novels, and charges your account for more. Jacket stops there unless you say otherwise.</string>
+    <string name="cloud_setup_how">In Google Cloud, turn on the Text-to-Speech API and create an API key. Then paste it here.</string>
+    <string name="cloud_open_google">Open Google Cloud</string>
+    <string name="cloud_key">API key</string>
+    <string name="cloud_key_stays">Kept encrypted on this phone, and in no backup.</string>
+    <string name="cloud_use_key">Use this key</string>
+    <string name="cloud_checking">Checking the key…</string>
+
+    <!-- %1$s is the last few characters of the key. -->
+    <string name="cloud_key_ending">Key ending in %1$s</string>
+    <!-- Two numbers: "12,300 of 1,000,000 free characters". -->
+    <string name="cloud_used">%1$s of %2$s free characters used this month, counted on this phone</string>
+    <!-- A switch. -->
+    <string name="cloud_stop_at_free">Stop at the free limit</string>
+    <string name="cloud_stop_description">When they run out, a voice on your phone reads on.</string>
+    <string name="cloud_remove_key">Remove the key</string>
+    <!-- %1$s is a language, e.g. "Latin". -->
+    <string name="cloud_not_in_language">Google\'s voices don\'t speak %1$s.</string>
+    <!-- After "Natural voices speak on your phone itself. Nothing you read is sent anywhere." -->
+    <string name="cloud_private">The cloud voice is the exception: while it reads, each sentence is sent to Google with your key.</string>
+
+    <!-- Why it can't speak, and what to do about it. -->
+    <string name="cloud_problem_unreachable">Couldn\'t reach Google. Check your connection.</string>
+    <string name="cloud_problem_key">Google doesn\'t recognize this key. Check that all of it was copied.</string>
+    <string name="cloud_problem_not_allowed">This key can\'t use the Text-to-Speech API. Turn it on in Google Cloud, and let the key use it.</string>
+    <string name="cloud_problem_quota">Google says this key has reached its limit for now. Try again later.</string>
+    <string name="cloud_problem_refused">Google couldn\'t say this. Try another voice.</string>
+    <string name="cloud_problem_limit">This month\'s free characters are used up. A voice on your phone reads until next month.</string>
+    <!-- A short message when the cloud voice drops out in the middle of a book. %1$s is the name of the voice that takes over, e.g. "Sofia". -->
     <string name="cloud_reads_on">The cloud voice can\'t be reached. %1$s reads on.</string>
+
+    <!-- A switch: while the phone charges, Jacket gets the next hours of read-aloud ready, so that listening later takes little battery. -->
+    <string name="prepare_title">Get ready while charging</string>
+    <string name="prepare_description">While your phone charges, the voice prepares the next hours of the book you\'re listening to. It sounds its best, and listening uses less battery.</string>
+    <!-- %1$s is a size, e.g. "120 MB". -->
+    <string name="prepare_size">%1$s ready on this phone</string>
 </resources>
