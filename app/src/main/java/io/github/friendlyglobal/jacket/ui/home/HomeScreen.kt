@@ -1,6 +1,6 @@
 package io.github.friendlyglobal.jacket.ui.home
 
-import io.github.friendlyglobal.jacket.ui.TwoPanes
+import io.github.friendlyglobal.jacket.ui.crease
 import io.github.friendlyglobal.jacket.ui.roomForTwoPanes
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
@@ -14,8 +14,6 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
@@ -31,14 +29,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -123,8 +115,6 @@ import io.github.friendlyglobal.jacket.ui.rememberHaptics
 import io.github.friendlyglobal.jacket.ui.sharedCover
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -145,7 +135,6 @@ import androidx.compose.material3.ToggleFloatingActionButtonDefaults
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -192,7 +181,7 @@ fun HomeScreen(
     onSample: () -> Unit = {},
     /** The phone folds: the empty library speaks of its outer screen (see Foldables). */
     foldable: Boolean = false,
-    /** Opens the book and starts reading it aloud: the Listen button of the "Continue reading" card or pane. */
+    /** Opens the book and starts reading it aloud: the Listen button of the "Continue reading" card. */
     onListen: ((Book) -> Unit)? = null,
     /** Pins, collections, a book's details and cover, the grid or the list; without it, none are offered. */
     organizer: LibraryOrganizer? = null,
@@ -202,13 +191,11 @@ fun HomeScreen(
     onReading: (() -> Unit)? = null,
     /** The book being read aloud with no reader open, and whether the voice is reading or paused: its cover says so. */
     aloud: Aloud? = null,
-    /** Pauses the voice (false) or has it read on (true), from the "Continue reading" pane or the bar at the foot. */
+    /** Pauses the voice (false) or has it read on (true), from the "Continue reading" card or the bar at the foot. */
     onAloud: (Boolean) -> Unit = {},
     /** Takes the voice a sentence back, and stops it: the bar at the foot of the library. */
     onAloudBack: () -> Unit = {},
     onAloudStop: () -> Unit = {},
-    /** The edge between the "Continue reading" pane and the shelves was dragged: the share of the window the pane has, 0 for the place it takes by itself. */
-    onSplit: (Float) -> Unit = {},
     /** The locked PDFs whose password is remembered on this phone: their menu offers to forget it. */
     remembered: Set<String> = emptySet(),
     onForgetPassword: (Book) -> Unit = {},
@@ -265,35 +252,20 @@ fun HomeScreen(
     // books: the bar is lower, and goes away as the shelves are scrolled.
     val short = shortWindow()
     val bar = if (short) TopAppBarDefaults.enterAlwaysScrollBehavior() else null
-    // Wide (unfolded, a tablet, landscape): the book you're reading gets a pane of its own beside
-    // the shelves, its cover large, instead of a card stretched across the whole width.
-    val twoPanes = roomForTwoPanes() && hero != null
-    // The book being read aloud: along the foot of the window, or of the shelves where they are a
-    // pane, so that it doesn't lie across the fold.
-    val aloudBar: @Composable (Modifier) -> Unit = { barModifier ->
-        AloudBar(
-            book = state.find(aloud?.bookId),
-            playing = aloud?.playing == true,
-            haptics = haptics,
-            onOpen = { onOpen(it, if (it.id == hero?.id) CoverSpot.HERO else CoverSpot.TILE) },
-            onPlay = onAloud,
-            onBack = onAloudBack,
-            onStop = onAloudStop,
-            modifier = barModifier,
-            inPane = twoPanes,
-        )
-    }
-    // How much of the shelves' foot it takes there, for the + and the last row to stand clear of it.
-    var barHeight by remember { mutableIntStateOf(0) }
-    val underBar = if (!twoPanes) 0.dp else with(LocalDensity.current) {
-        (barHeight - WindowInsets.systemBars.union(WindowInsets.displayCutout).getBottom(this)).coerceAtLeast(0).toDp()
-    }
+    // Wide (unfolded, a tablet), it is the same screen with more room: the card is told across the
+    // whole width, and the shelves have the rest. On an open foldable each half has what the
+    // screen outside shows, so that nothing lies across the crease.
+    val wide = roomForTwoPanes() && !short
+    val crease = crease()
+    val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     Scaffold(
         modifier = if (bar == null) Modifier else Modifier.nestedScroll(bar.nestedScrollConnection),
         topBar = {
             TopAppBar(
                 title = { Brand() },
                 actions = {
+                    // Today's reading is told up here where there is room, and leaves the shelves' head to the shelves.
+                    if (wide && readingLine != null) ReadingLine(readingLine, onReading, Modifier.padding(end = 8.dp))
                     // A + floating over a window this low would cover what little it shows.
                     if (short && state.books.isNotEmpty()) AddButton(haptics, onFiles = addBooks, onFree = onFreeBooks)
                     SettingsButton(haptics, backFromSettings, onOpenSettings)
@@ -302,14 +274,24 @@ fun HomeScreen(
                 scrollBehavior = bar,
             )
         },
-        bottomBar = { if (!twoPanes) aloudBar(Modifier) },
+        bottomBar = {
+            AloudBar(
+                book = state.find(aloud?.bookId),
+                playing = aloud?.playing == true,
+                haptics = haptics,
+                onOpen = { onOpen(it, if (it.id == hero?.id) CoverSpot.HERO else CoverSpot.TILE) },
+                onPlay = onAloud,
+                onBack = onAloudBack,
+                onStop = onAloudStop,
+                farHalf = crease?.let { window - it },
+            )
+        },
         floatingActionButton = {
             if (state.books.isNotEmpty() && !short) {
                 // The + opens into Material's FAB menu, turning into a ✕: books from your files, or free ones.
                 BackHandler(enabled = fabMenu) { fabMenu = false }
                 val label = stringResource(R.string.library_add_books)
                 FloatingActionButtonMenu(
-                    modifier = Modifier.padding(bottom = underBar),
                     expanded = fabMenu,
                     button = {
                         ToggleFloatingActionButton(
@@ -361,26 +343,27 @@ fun HomeScreen(
         val side = LocalLayoutDirection.current
         val sideStart = padding.calculateStartPadding(side)
         val sideEnd = padding.calculateEndPadding(side)
-        // The shelves, with the "Continue reading" card at their head when it doesn't have a pane of its own.
-        // (Then it is told the width it has beside the pane.)
-        val shelves: @Composable (Modifier, Dp?) -> Unit = { gridModifier, besidePane ->
-            val inlineHero = besidePane == null
-            val width = besidePane ?: with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+        // The shelves, with the "Continue reading" card at their head.
+        val shelves: @Composable () -> Unit = {
             LazyVerticalGrid(
-                // (Three covers to a row on a phone, and on half an open foldable.)
-                columns = GridCells.Adaptive(minSize = if (width < 400.dp) 94.dp else 112.dp),
+                columns = when {
+                    // As many on each half as the screen outside has: an even number, with the crease between two of them.
+                    crease != null -> GridCells.Fixed(2 * coversAcross((window - 48.dp) / 2, leastCover(window / 2)))
+                    wide -> GridCells.Adaptive(minSize = 136.dp)
+                    else -> GridCells.Adaptive(minSize = leastCover(window))
+                },
                 state = grid,
-                modifier = gridModifier,
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = if (inlineHero) sideStart + 16.dp else 4.dp, end = sideEnd + 16.dp,
+                    start = sideStart + 16.dp, end = sideEnd + 16.dp,
                     top = padding.calculateTopPadding() + 4.dp,
                     // Room for the + to stand clear of the last row.
-                    bottom = padding.calculateBottomPadding() + underBar + if (short) 16.dp else 104.dp,
+                    bottom = padding.calculateBottomPadding() + if (short) 16.dp else 104.dp,
                 ),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (wide) 16.dp else CoverGap),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                if (inlineHero && hero != null && !onFinishedShelf) {
+                if (hero != null && !onFinishedShelf) {
                     item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
                         // The shelves change under it: it moves over rather than jumping.
                         ContinueCard(
@@ -389,7 +372,7 @@ fun HomeScreen(
                             haptics = haptics,
                             onListen = onListen,
                             onAloud = onAloud,
-                            compact = short,
+                            size = if (short) CardSize.COMPACT else if (wide) CardSize.WIDE else CardSize.USUAL,
                         )
                     }
                 }
@@ -404,8 +387,7 @@ fun HomeScreen(
                         onFinishedShelf = onFinishedShelf && collection == null,
                         haptics = haptics,
                         modifier = Modifier.animateItem(),
-                        // Beside the pane, today's reading is told there instead.
-                        reading = if (inlineHero) readingLine else null,
+                        reading = readingLine.takeUnless { wide },
                         onReading = onReading,
                         chips = {
                             // Once there's something to sort: a few books, or a collection already.
@@ -460,35 +442,8 @@ fun HomeScreen(
                     Modifier.padding(padding), foldable, onAdd = addBooks, onSample = { haptics.confirm(); onSample() },
                     onFreeBooks = { haptics.tick(); onFreeBooks() },
                 )
-            } else if (twoPanes && hero != null) {
-                TwoPanes(
-                    chosen = state.settings.librarySplit,
-                    onChosen = onSplit,
-                    usual = { (it * 0.38f).coerceIn(300.dp, 440.dp) },
-                    start = {
-                        NowReadingPane(
-                            book = hero,
-                            outerAvailable = outerAvailable,
-                            reading = readingLine,
-                            onReading = onReading,
-                            haptics = haptics,
-                            onOpen = { onOpen(it, CoverSpot.HERO) },
-                            onListen = onListen,
-                            aloud = aloud?.takeIf { it.bookId == hero.id }?.playing,
-                            onAloud = onAloud,
-                            modifier = Modifier.fillMaxSize()
-                                .padding(start = sideStart + 16.dp, top = padding.calculateTopPadding() + 4.dp, bottom = padding.calculateBottomPadding() + 16.dp),
-                        )
-                    },
-                    end = { width ->
-                        Box {
-                            shelves(Modifier.fillMaxSize(), width)
-                            aloudBar(Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeight = it.height })
-                        }
-                    },
-                )
             } else {
-                shelves(Modifier.fillMaxSize(), null)
+                shelves()
             }
             // The library dims while books come in, and clears as they land.
             AnimatedVisibility(visible = importing, enter = fadeIn(), exit = fadeOut()) {
@@ -655,10 +610,16 @@ private fun SettingsButton(haptics: Haptics, backFromSettings: Boolean, onClick:
 
 private const val GEAR_TURN = 90f
 
+/** How much room the "Continue reading" card has: a window with little height, a phone's, or one wide enough to tell it in two halves. */
+private enum class CardSize { COMPACT, USUAL, WIDE }
+
 /**
  * The book on your cover screen, one tap from where you left off: reading it (the card), or
  * listening to it (its Listen button, which pauses the voice and takes it up again while the book
- * is being read aloud), as the wide layout's pane offers both.
+ * is being read aloud).
+ *
+ * In a wide window it is told in two halves: which book it is, then where you are in it and the
+ * ways on. On an open foldable they are the halves of the screen.
  */
 @Composable
 private fun ContinueCard(
@@ -673,13 +634,67 @@ private fun ContinueCard(
     onListen: ((Book) -> Unit)? = null,
     /** Pauses the voice (false) or has it read on (true). */
     onAloud: (Boolean) -> Unit = {},
-    /** In a window with little height the card is half as tall: a smaller cover, and Listen beside the words. */
-    compact: Boolean = false,
+    /** [CardSize.COMPACT] is half as tall: a smaller cover, and Listen beside the words. */
+    size: CardSize = CardSize.USUAL,
 ) {
     val interaction = remember { MutableInteractionSource() }
     // Back from reading, the line runs on to where you got to.
     val progress = animateFloatAsState(book.progress, WavyProgressIndicatorDefaults.ProgressAnimationSpec, label = "progress")
     val listens = onListen != null && haptics != null && book.canListen
+    val compact = size == CardSize.COMPACT
+    val wide = size == CardSize.WIDE
+    val cover: @Composable (Dp) -> Unit = { width ->
+        CoverImage(
+            book,
+            // The clip stays outside the shared cover: in flight it is drawn scaled, corners and all.
+            // (The card says the title in words: "Cover of" the same title isn't said as well.)
+            Modifier.width(width).aspectRatio(2f / 3f).clip(RoundedCornerShape(if (wide) 14.dp else 10.dp)).sharedCover(book.id, CoverSpot.HERO).decorative(),
+            maxHeight = if (wide) 900 else 600,
+        )
+    }
+    val words: @Composable () -> Unit = {
+        if (!compact) Text(
+            if (book.isNew) stringResource(R.string.library_start_reading) else stringResource(R.string.library_continue_reading),
+            style = MaterialTheme.typography.labelMedium, letterSpacing = 1.4.sp, fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(if (wide) 8.dp else 4.dp))
+        Text(
+            book.title, maxLines = if (compact) 1 else if (wide) 3 else 2, overflow = TextOverflow.Ellipsis,
+            style = when (size) {
+                CardSize.COMPACT -> MaterialTheme.typography.titleMediumEmphasized
+                CardSize.USUAL -> MaterialTheme.typography.titleLargeEmphasized
+                CardSize.WIDE -> MaterialTheme.typography.headlineSmallEmphasized
+            },
+            modifier = Modifier.saidAloud(book.title, aloud),
+        )
+        if (book.author.isNotEmpty()) {
+            if (wide) Spacer(Modifier.height(4.dp))
+            Text(book.author, style = if (wide) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    val place: @Composable () -> Unit = {
+        // The line is the words under it ("42% read") for the eye: it isn't read out too.
+        LinearWavyProgressIndicator(
+            progress = { progress.value },
+            modifier = Modifier.fillMaxWidth().decorative(),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f),
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            HeroListeningMark(aloud)
+            Text(book.statusLabel(LocalResources.current), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            AnimatedVisibility(outerAvailable) {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
+                    Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(JacketIcons.OuterScreen, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimary)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.library_on_your_cover), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
+                    }
+                }
+            }
+        }
+    }
     Card(
         onClick = { onOpen(book) },
         interactionSource = interaction,
@@ -688,53 +703,41 @@ private fun ContinueCard(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
-        modifier = modifier.fillMaxWidth().pressScale(interaction, pressed = 0.98f),
+        modifier = modifier.fillMaxWidth().pressScale(interaction, pressed = if (wide) 0.99f else 0.98f),
     ) {
-        Row(Modifier.padding(if (compact) 12.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            CoverImage(
-                book,
-                // The clip stays outside the shared cover: in flight it is drawn scaled, corners and all.
-                // (The card says the title in words: "Cover of" the same title isn't said as well.)
-                Modifier.width(if (compact) 60.dp else 96.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)).sharedCover(book.id, CoverSpot.HERO).decorative(),
-                maxHeight = 600,
-            )
-            Spacer(Modifier.width(if (compact) 14.dp else 18.dp))
-            Column(Modifier.weight(1f)) {
-                if (!compact) Text(
-                    if (book.isNew) stringResource(R.string.library_start_reading) else stringResource(R.string.library_continue_reading),
-                    style = MaterialTheme.typography.labelMedium, letterSpacing = 1.4.sp, fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    book.title, maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis,
-                    style = if (compact) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleLargeEmphasized,
-                    modifier = Modifier.saidAloud(book.title, aloud),
-                )
-                if (book.author.isNotEmpty()) {
-                    Text(book.author, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (wide) {
+            Row(
+                Modifier.padding(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    cover(108.dp)
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) { words() }
                 }
-                Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
-                // The line is the words under it ("42% read") for the eye: it isn't read out too.
-                LinearWavyProgressIndicator(
-                    progress = { progress.value },
-                    modifier = Modifier.fillMaxWidth().decorative(),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f),
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    HeroListeningMark(aloud)
-                    Text(book.statusLabel(LocalResources.current), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                    AnimatedVisibility(outerAvailable) {
-                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
-                            Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(JacketIcons.OuterScreen, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimary)
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.library_on_your_cover), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
-                            }
+                Column(Modifier.weight(1f)) {
+                    place()
+                    Spacer(Modifier.height(20.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { onOpen(book) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                            Icon(JacketIcons.Book, null, Modifier.size(ButtonDefaults.IconSize))
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                            Text(stringResource(R.string.library_read), maxLines = 1, autoSize = fitOnOneLine(MaterialTheme.typography.labelLarge))
                         }
+                        if (listens) ListenButton(aloud, haptics, onListen = { onListen(book) }, onAloud = onAloud, modifier = Modifier.weight(1f).heightIn(min = 48.dp))
                     }
                 }
+            }
+            return@Card
+        }
+        Row(Modifier.padding(if (compact) 12.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            cover(if (compact) 60.dp else 96.dp)
+            Spacer(Modifier.width(if (compact) 14.dp else 18.dp))
+            Column(Modifier.weight(1f)) {
+                words()
+                Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
+                place()
                 // Formats that can be read aloud: listening is one tap from the library, as reading is.
                 // (Under the words, where it has the card's width: a narrow screen has no room beside them.)
                 if (listens && !compact) {
@@ -761,7 +764,7 @@ private fun ContinueCard(
 }
 
 /**
- * Listen, on the "Continue reading" card and pane: opens the book and starts reading it aloud.
+ * Listen, on the "Continue reading" card: opens the book and starts reading it aloud.
  * While the book is being read aloud (the voice reading on with the book shut), the same button
  * pauses the voice ("Pause") and takes it up again ("Resume"), where it stands.
  */
@@ -846,8 +849,14 @@ private fun HeroListeningMark(aloud: Boolean?) {
     }
 }
 
-/** A "Continue reading" pane lower than this has the cover beside the words rather than over them. */
-private val PANE_BESIDE_BELOW = 440.dp
+/** Between two covers on a shelf. */
+private val CoverGap = 14.dp
+
+/** The narrowest a cover is on a screen [width] wide: three to a row on a phone, and on half an open foldable. */
+private fun leastCover(width: Dp): Dp = if (width < 400.dp) 94.dp else 112.dp
+
+/** How many covers, none narrower than [least], fit across [width]. */
+private fun coversAcross(width: Dp, least: Dp): Int = ((width + CoverGap) / (least + CoverGap)).toInt().coerceAtLeast(2)
 
 /** Windows lower than this keep what height they have for the books: see [shortWindow]. */
 private val SHORT_BELOW = 480.dp
@@ -856,144 +865,6 @@ private val SHORT_BELOW = 480.dp
 @Composable
 internal fun shortWindow(): Boolean =
     with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < SHORT_BELOW
-
-/**
- * The book you're reading, given a pane of its own on a wide screen: its cover as large as the
- * pane allows, where you are in it, and a button each to read on or to listen.
- */
-@Composable
-private fun NowReadingPane(
-    book: Book,
-    outerAvailable: Boolean,
-    /** Today's reading in a line ("24 min today · Day 5"), or null with nothing to say; a tap on it is [onReading]. */
-    reading: String?,
-    onReading: (() -> Unit)?,
-    haptics: Haptics,
-    onOpen: (Book) -> Unit,
-    onListen: ((Book) -> Unit)?,
-    modifier: Modifier = Modifier,
-    /** The book is being read aloud: true while the voice reads, false while it is paused; null when it isn't. */
-    aloud: Boolean? = null,
-    /** Pauses the voice (false) or has it read on (true). */
-    onAloud: (Boolean) -> Unit = {},
-) {
-    val interaction = remember { MutableInteractionSource() }
-    // Back from reading, the line runs on to where you got to.
-    val progress = animateFloatAsState(book.progress, WavyProgressIndicatorDefaults.ProgressAnimationSpec, label = "progress")
-    BoxWithConstraints(modifier) {
-        // In a window with little height the cover stands beside the words, so that all of it is on
-        // the screen, the buttons too.
-        val beside = maxHeight < PANE_BESIDE_BELOW
-        // Else as big as the pane is wide, unless that would push the words and buttons out of the window.
-        val coverWidth = if (beside) 88.dp else minOf(maxWidth * 0.62f, ((maxHeight - 330.dp) * (2f / 3f)).coerceAtLeast(110.dp))
-        val cover: @Composable () -> Unit = {
-            CoverImage(
-                book,
-                // The clip stays outside the shared cover: in flight it is drawn scaled, corners and all.
-                // (To a screen reader the title and the Read button below are this cover, in words.)
-                Modifier.width(coverWidth).aspectRatio(2f / 3f)
-                    .pressScale(interaction, pressed = 0.96f)
-                    .clip(RoundedCornerShape(if (beside) 10.dp else 14.dp))
-                    .decorative()
-                    .clickable(interactionSource = interaction, indication = ripple(), onClickLabel = stringResource(R.string.library_read)) { onOpen(book) }
-                    .sharedCover(book.id, CoverSpot.HERO),
-                maxHeight = 900,
-            )
-        }
-        val words: @Composable () -> Unit = {
-            val align = if (beside) TextAlign.Start else TextAlign.Center
-            Text(
-                book.title, textAlign = align, maxLines = if (beside) 2 else 3, overflow = TextOverflow.Ellipsis,
-                style = if (beside) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.headlineSmallEmphasized,
-                modifier = Modifier.saidAloud(book.title, aloud),
-            )
-            if (book.author.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    book.author, style = if (beside) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, textAlign = align,
-                    maxLines = if (beside) 1 else 2, overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        val label: @Composable () -> Unit = {
-            Text(
-                if (book.isNew) stringResource(R.string.library_start_reading) else stringResource(R.string.library_continue_reading),
-                style = MaterialTheme.typography.labelMedium, letterSpacing = 1.4.sp, fontWeight = FontWeight.SemiBold,
-            )
-        }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            // Not a button itself, so Read and Listen stay buttons of their own; the cover opens the book too.
-            Card(
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(if (beside) 16.dp else 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (beside) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            cover()
-                            Spacer(Modifier.width(16.dp))
-                            Column(Modifier.weight(1f)) {
-                                label()
-                                Spacer(Modifier.height(4.dp))
-                                words()
-                            }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                    } else {
-                        label()
-                        Spacer(Modifier.height(16.dp))
-                        cover()
-                        Spacer(Modifier.height(20.dp))
-                        words()
-                        Spacer(Modifier.height(18.dp))
-                    }
-                    LinearWavyProgressIndicator(
-                        progress = { progress.value },
-                        modifier = Modifier.fillMaxWidth().decorative(),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        HeroListeningMark(aloud)
-                        Text(book.statusLabel(LocalResources.current), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                        AnimatedVisibility(outerAvailable) {
-                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary) {
-                                Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(JacketIcons.OuterScreen, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimary)
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(stringResource(R.string.library_on_your_cover), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
-                                }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(if (beside) 12.dp else 18.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { onOpen(book) },
-                            shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                        ) {
-                            Icon(JacketIcons.Book, null, Modifier.size(ButtonDefaults.IconSize))
-                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                            Text(stringResource(R.string.library_read), maxLines = 1, autoSize = fitOnOneLine(MaterialTheme.typography.labelLarge))
-                        }
-                        // Formats that can be read aloud.
-                        if (onListen != null && book.canListen) {
-                            ListenButton(aloud, haptics, onListen = { onListen(book) }, onAloud = onAloud, modifier = Modifier.weight(1f).heightIn(min = 48.dp))
-                        }
-                    }
-                }
-            }
-            // "24 min today · Day 5", under the book rather than over the shelves: the way in to "Your reading".
-            if (reading != null) ReadingLine(reading, onReading, Modifier.padding(top = 2.dp))
-        }
-    }
-}
 
 /**
  * The head of the shelves, in as little height as it can be told: the library's name, how many
@@ -1025,7 +896,7 @@ private fun LibraryHeader(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Its name and today's reading, side by side where they fit, else one under the other.
                 FlowRow(
-                    Modifier.weight(1f),
+                    Modifier.weight(1f).padding(end = if (oneRow) 12.dp else 0.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1043,7 +914,8 @@ private fun LibraryHeader(
                         ReadingLine(reading ?: said[0], onReading, Modifier.offset(x = 4.dp))
                     }
                 }
-                if (oneRow) SearchField(query, onQuery, Modifier.padding(start = 8.dp).width(260.dp))
+                // (It has the far half of an open foldable, less the button beside it.)
+                if (oneRow) SearchField(query, onQuery, Modifier.width(((this@BoxWithConstraints.maxWidth - 16.dp) / 2 - 48.dp).coerceIn(230.dp, 360.dp)))
                 if (oneRow || !searches) SortButton(sort, onSort, haptics)
             }
             chips()

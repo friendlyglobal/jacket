@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.friendlyglobal.jacket.R
 import io.github.friendlyglobal.jacket.data.Book
@@ -70,8 +71,8 @@ internal fun AloudBar(
     onBack: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Within the far pane of two, which touches only one side of the screen. */
-    inPane: Boolean = false,
+    /** On an open foldable, the width of the half past the crease: the bar keeps to it. */
+    farHalf: Dp? = null,
 ) {
     val motion = MaterialTheme.motionScheme
     // (It keeps its book while it folds away.)
@@ -85,13 +86,16 @@ internal fun AloudBar(
     ) {
         val shown = last ?: return@AnimatedVisibility
         val around = WindowInsets.systemBars.union(WindowInsets.displayCutout)
-            .only(WindowInsetsSides.Bottom + if (inPane) WindowInsetsSides.End else WindowInsetsSides.Horizontal)
-        Box(Modifier.fillMaxWidth().windowInsetsPadding(around).padding(start = if (inPane) 0.dp else 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+            .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+        Box(
+            Modifier.fillMaxWidth().windowInsetsPadding(around).padding(horizontal = 12.dp, vertical = 8.dp),
+            contentAlignment = if (farHalf != null) Alignment.CenterEnd else Alignment.Center,
+        ) {
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shadowElevation = 3.dp,
-                modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+                modifier = if (farHalf != null) Modifier.width(farHalf - 20.dp) else Modifier.widthIn(max = 560.dp).fillMaxWidth(),
             ) {
                 Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val state = stringResource(if (playing) R.string.library_being_read_aloud else R.string.library_read_aloud_paused)

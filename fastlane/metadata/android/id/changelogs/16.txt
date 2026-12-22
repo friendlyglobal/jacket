@@ -1,6 +1,6 @@
 Jacket 1.7
 • Suara Brasil baru untuk bahasa Portugis, dan semua suara alami berjeda seperti pembaca
-• Untuk ponsel lipat terbuka: panel terbagi di lipatan, gagang mengubah ukurannya, dan teks, daftar isi, serta suara terbuka di samping halaman
+• Untuk ponsel lipat terbuka: pustaka baru di kedua sisi layar, dan teks, daftar isi, serta suara terbuka di samping halaman
 • Lebih banyak ruang untuk buku, dan pemutar mini
 • Saat mengisi daya, ponsel menyiapkan jam-jam mendengarkan berikutnya
 • Opsional: suara cloud Google dengan kunci Anda. Nonaktif tanpa kunci

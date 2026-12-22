@@ -174,6 +174,10 @@ private fun windowSplit(): WindowSplit = with(LocalDensity.current) {
     WindowSplit(width, crease, fold?.halfOpen == true)
 }
 
+/** The crease of an open foldable, from the side the reader starts at; null where there is none, or the window is too narrow to mind it. */
+@Composable
+internal fun crease(): Dp? = windowSplit().let { window -> window.crease?.takeIf { Split.roomForTwo(window.width, it) }?.dp }
+
 /** The window has room for two panes side by side. */
 @Composable
 fun roomForTwoPanes(): Boolean = windowSplit().let { Split.roomForTwo(it.width, it.crease) }

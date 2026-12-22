@@ -218,11 +218,13 @@ are a first pass; corrections from native speakers are welcome (`app/src/main/re
   the voice is on.
 
 ### An open foldable
-- **Two panes, parted at the fold:** the book you're reading on one half and the shelves on the
-  other; in Settings, the groups on one half and the one you chose on the other.
-- **A handle between them:** drag it to give either side more room. It settles on the crease when
-  let go near it, a double tap sends it back there, and the library remembers where you left it.
-  Held half-open, the panes stay on either side of the crease.
+- **The library across both halves:** the book you're reading in a card along the top, and the
+  shelves with the whole width below it, six covers to a row on most. No cover or button lies on
+  the crease, and the bar of a book being read aloud keeps to one half.
+- **Settings in two panes, parted at the fold:** the groups on one half, the one you chose on the
+  other. Drag the handle between them to give either side more room: it settles on the crease when
+  let go near it, and a double tap sends it back there. Held half-open, the panes stay on either
+  side of the crease.
 - **Sheets beside the page, not over it:** text settings, contents, notes and voices open on the
   far half, so the page is there to see while its type size changes. Tablets and phones on their
   side get the same.

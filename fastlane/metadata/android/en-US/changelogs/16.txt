@@ -1,6 +1,6 @@
 Jacket 1.7
 • A new Brazilian voice for Portuguese, and every natural voice pauses the way a reader does
-• For open foldables: panes part at the fold, a handle resizes them, and text settings, contents and voices open beside the page
+• For open foldables: a new library across both halves, and text settings, contents and voices open beside the page
 • More room for your books in the library, and a mini player
 • While it charges, your phone gets the next hours of listening ready
 • Optional: Google's cloud voices, with your own key. Off until you add one

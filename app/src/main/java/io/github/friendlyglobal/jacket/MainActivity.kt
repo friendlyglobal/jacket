@@ -1,7 +1,6 @@
 package io.github.friendlyglobal.jacket
 
 import io.github.friendlyglobal.jacket.ui.LocalUprightFold
-import io.github.friendlyglobal.jacket.ui.roomForTwoPanes
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -302,9 +301,6 @@ private fun JacketRoot(
     val snackbar = remember { SnackbarHostState() }
     // Kept here so closing a book can bring the place its cover lands into view.
     val libraryGrid = rememberLazyGridState()
-    // Wide enough that the book you're reading has a pane of its own beside the shelves.
-    val libraryTwoPane = roomForTwoPanes()
-
     val openBook = state.find(destination.takeIf { it.startsWith(READ) }?.removePrefix(READ))
     // Where the open book's cover took off from in the library, then where it will land.
     var coverSpot by rememberSaveable { mutableStateOf(CoverSpot.HERO) }
@@ -508,10 +504,9 @@ private fun JacketRoot(
                                                 libraryGrid.requestScrollToItem(0)
                                             }
                                             // It lands on the hero card when that shows this book and
-                                            // is in view (it heads the grid, or has a pane of its own
-                                            // on a wide screen), else back on its tile.
+                                            // is in view (it heads the grid), else back on its tile.
                                             val onHero = state.heroBook(missing)?.id == book.id &&
-                                                (libraryTwoPane || !state.onFinishedShelf && libraryGrid.firstVisibleItemIndex == 0)
+                                                !state.onFinishedShelf && libraryGrid.firstVisibleItemIndex == 0
                                             coverSpot = if (onHero) CoverSpot.HERO else CoverSpot.TILE
                                         },
                                         onBack = { destination = HOME },
@@ -574,7 +569,6 @@ private fun JacketRoot(
                                             onAloud = { play -> if (play) readAloud.play() else readAloud.pause() },
                                             onAloudBack = { readAloud.skip(-1) },
                                             onAloudStop = { readAloud.stop() },
-                                            onSplit = { split -> library.updateSettings { it.copy(librarySplit = split) } },
                                             organizer = library,
                                             remembered = remembered,
                                             onForgetPassword = { book ->

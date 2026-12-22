@@ -1,6 +1,6 @@
 Jacket 1.7
 • Portekizce için yeni bir Brezilya sesi; tüm doğal sesler artık bir okur gibi duraklıyor
-• Açık katlanabilirlerde bölmeler kat yerinde ayrılır, bir tutamaç boyutlarını değiştirir; metin, içindekiler ve sesler sayfanın yanında açılır
+• Açık katlanabilirlerde iki yarıya yayılan yeni kitaplık; metin, içindekiler ve sesler sayfanın yanında açılır
 • Kitaplara daha çok yer ve mini oynatıcı
 • Şarj olurken telefon sonraki dinleme saatlerini hazırlar
 • İsteğe bağlı: kendi anahtarınızla Google'ın bulut sesleri. Anahtar yoksa kapalı

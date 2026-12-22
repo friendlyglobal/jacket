@@ -323,8 +323,6 @@ data class Settings(
     val screenOnWhileListening: Boolean = false,
     /** On a screen wide enough for two, a PDF's or a comic's pages are shown two at a time, like an open book. */
     val sideBySide: Boolean = true,
-    /** The share of a wide window the "Continue reading" pane was dragged to, or 0 while it has the place it takes by itself (the fold, where there is one). */
-    val librarySplit: Float = 0f,
 )
 
 data class LibraryState(
@@ -423,7 +421,6 @@ internal object LibraryJson {
             put("voice", state.settings.voice ?: JSONObject.NULL)
             put("voices", JSONObject().apply { state.settings.voices.forEach { (language, voice) -> put(language, voice) } })
             put("collection", state.settings.collection ?: JSONObject.NULL)
-            put("librarySplit", state.settings.librarySplit.toDouble())
             put("skipNoteNumbers", state.settings.skipNoteNumbers)
             put("prepareSpeech", state.settings.prepareSpeech)
             put("screenOnWhileListening", state.settings.screenOnWhileListening)
@@ -506,7 +503,6 @@ internal object LibraryJson {
                 voices = s.optJSONObject("voices")?.let { v -> v.keys().asSequence().associateWith { v.optString(it) }.filterValues { it.isNotEmpty() } }.orEmpty(),
                 collection = if (s.isNull("collection")) null else s.optString("collection").takeIf { it.isNotEmpty() },
                 // Libraries and backups from before there was the choice: notes' numbers are passed over.
-                librarySplit = s.optDouble("librarySplit", 0.0).toFloat().takeIf { it in 0.1f..0.9f } ?: 0f,
                 skipNoteNumbers = s.optBoolean("skipNoteNumbers", true),
                 prepareSpeech = s.optBoolean("prepareSpeech", true),
                 screenOnWhileListening = s.optBoolean("screenOnWhileListening", false),

@@ -1,6 +1,6 @@
 Jacket 1.7
 • Nowy brazylijski głos dla portugalskiego, a wszystkie naturalne głosy robią pauzy jak lektor
-• Na otwartych składanych telefonach: panele dzielą się na zgięciu, uchwyt zmienia ich rozmiar, a tekst, spis treści i głosy otwierają się obok strony
+• Na otwartych składanych telefonach: nowa biblioteka na obu połowach, a tekst, spis treści i głosy otwierają się obok strony
 • Więcej miejsca na książki i miniodtwarzacz
 • Podczas ładowania telefon przygotowuje kolejne godziny słuchania
 • Opcjonalnie: głosy Google z chmury, z własnym kluczem. Bez klucza wyłączone
