@@ -6,6 +6,7 @@
     <string name="reading_this_week">Esta semana</string>
     <string name="reading_this_month">Este mes</string>
     <string name="reading_this_year">Este año</string>
+    <string name="reading_streak">Racha</string>
     <string name="reading_longest_streak">Racha más larga</string>
     <string name="reading_days_read">Días de lectura</string>
     <string name="reading_previous_month">Mes anterior</string>

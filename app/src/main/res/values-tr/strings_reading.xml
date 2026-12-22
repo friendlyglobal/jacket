@@ -6,6 +6,7 @@
     <string name="reading_this_week">Bu hafta</string>
     <string name="reading_this_month">Bu ay</string>
     <string name="reading_this_year">Bu yıl</string>
+    <string name="reading_streak">Seri</string>
     <string name="reading_longest_streak">En uzun seri</string>
     <string name="reading_days_read">Okunan günler</string>
     <string name="reading_previous_month">Önceki ay</string>

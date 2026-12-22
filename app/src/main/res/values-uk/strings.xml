@@ -68,8 +68,6 @@
     <string name="library_add_books">Додати книги</string>
     <string name="library_all_finished">Тут усе прочитано. Додайте ще одну книгу!</string>
     <string name="library_no_match">Немає книг за запитом «%1$s»</string>
-    <string name="library_start_reading">ПОЧАТИ ЧИТАТИ</string>
-    <string name="library_continue_reading">ЧИТАТИ ДАЛІ</string>
     <string name="library_on_your_cover">Видно ззовні</string>
     <string name="library_title">Бібліотека</string>
     <string name="library_title_finished">Прочитані</string>

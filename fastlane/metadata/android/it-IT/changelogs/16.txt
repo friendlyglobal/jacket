@@ -1,6 +1,6 @@
 Jacket 1.7
 • Una nuova voce brasiliana per il portoghese, e tutte le voci naturali fanno pause come chi legge
 • Per i pieghevoli aperti: una nuova libreria su entrambe le metà, e testo, indice e voci si aprono accanto alla pagina
-• Più spazio per i libri, e un mini player
+• La tua serie e la tua settimana in cima alla libreria, e il libro a portata di mano in una barra in basso
 • In carica, il telefono prepara le prossime ore di ascolto
 • Facoltativo: le voci cloud di Google, con la tua chiave. Disattivato finché non la aggiungi

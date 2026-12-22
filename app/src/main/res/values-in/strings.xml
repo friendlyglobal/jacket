@@ -63,8 +63,6 @@
     <string name="library_add_books">Tambah buku</string>
     <string name="library_all_finished">Semua buku di sini sudah selesai. Tambahkan buku lain!</string>
     <string name="library_no_match">Tidak ada buku yang cocok dengan “%1$s”</string>
-    <string name="library_start_reading">MULAI MEMBACA</string>
-    <string name="library_continue_reading">LANJUTKAN MEMBACA</string>
     <string name="library_on_your_cover">Di layar depan</string>
     <string name="library_title">Pustaka</string>
     <string name="library_title_finished">Selesai</string>

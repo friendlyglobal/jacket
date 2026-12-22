@@ -6,6 +6,7 @@
     <string name="reading_this_week">本週</string>
     <string name="reading_this_month">本月</string>
     <string name="reading_this_year">今年</string>
+    <string name="reading_streak">連續天數</string>
     <string name="reading_longest_streak">最長連續天數</string>
     <string name="reading_days_read">閱讀日曆</string>
     <string name="reading_previous_month">上個月</string>

@@ -64,8 +64,6 @@
     <string name="library_add_books">Bücher hinzufügen</string>
     <string name="library_all_finished">Hier ist alles ausgelesen. Füge ein neues Buch hinzu!</string>
     <string name="library_no_match">Keine Bücher zu „%1$s“</string>
-    <string name="library_start_reading">LOSLESEN</string>
-    <string name="library_continue_reading">WEITERLESEN</string>
     <string name="library_on_your_cover">Außen sichtbar</string>
     <string name="library_title">Bibliothek</string>
     <string name="library_title_finished">Ausgelesen</string>

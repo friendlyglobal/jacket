@@ -208,9 +208,13 @@ are a first pass; corrections from native speakers are welcome (`app/src/main/re
   Jacket opens.
 - **No duplicates:** adding a file that's already in your library, even under another name,
   tells you it's there instead of making a second copy.
-- **Reading time and streak:** today's minutes and the run of days read, under the library's
-  title (off in Settings if you'd rather not count). Tap it for "Your reading": this week, this
-  month and this year, a calendar of the days you read, and the books you finished.
+- **Your book, one tap away:** a bar beside the + holds the book you're reading. Tap it to read on,
+  or its round button to listen; the ring around it is how far you are. While the voice reads with
+  the book shut, the bar is its player.
+- **Reading time and streak:** the days you've read in a row and your week, day by day, at the top
+  of the library; on an open foldable or a tablet, also the books you finished and your year (off
+  in Settings if you'd rather not count). Tap it for "Your reading": this week, this month and this
+  year, a calendar of the days you read, and the books you finished.
 - **Shortcuts:** long-press Jacket's icon for the book you're reading, the one before it, and
   "Listen".
 - **What's playing:** a book being read aloud shows a small moving mark on its cover, and a mini
@@ -218,9 +222,9 @@ are a first pass; corrections from native speakers are welcome (`app/src/main/re
   the voice is on.
 
 ### An open foldable
-- **The library across both halves:** the book you're reading in a card along the top, and the
-  shelves with the whole width below it, six covers to a row on most. No cover or button lies on
-  the crease, and the bar of a book being read aloud keeps to one half.
+- **The library across both halves:** your reading along the top, and the shelves with the whole
+  width below it, six covers to a row on most. No cover or button lies on the crease, and the bar
+  with your book keeps to one half.
 - **Settings in two panes, parted at the fold:** the groups on one half, the one you chose on the
   other. Drag the handle between them to give either side more room: it settles on the crease when
   let go near it, and a double tap sends it back there. Held half-open, the panes stay on either

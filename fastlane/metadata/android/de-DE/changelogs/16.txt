@@ -1,6 +1,6 @@
 Jacket 1.7
 • Eine neue brasilianische Stimme für Portugiesisch, und alle natürlichen Stimmen machen Pausen wie beim Vorlesen
 • Für offene Foldables: neue Bibliothek über beide Hälften; Text, Inhalt und Stimmen öffnen neben der Seite
-• Mehr Platz für deine Bücher und ein Mini-Player
+• Deine Serie und deine Woche oben in der Bibliothek, dein Buch griffbereit in einer Leiste unten
 • Beim Laden bereitet das Smartphone die nächsten Hörstunden vor
 • Optional: Googles Cloud-Stimmen mit eigenem Schlüssel, sonst aus

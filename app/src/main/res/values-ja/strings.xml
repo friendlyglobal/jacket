@@ -63,8 +63,6 @@
     <string name="library_add_books">本を追加</string>
     <string name="library_all_finished">ここにある本はすべて読み終えました。新しい本を追加しましょう！</string>
     <string name="library_no_match">「%1$s」に一致する本はありません</string>
-    <string name="library_start_reading">読みはじめる</string>
-    <string name="library_continue_reading">続きを読む</string>
     <string name="library_on_your_cover">カバー画面に表示中</string>
     <string name="library_title">ライブラリ</string>
     <string name="library_title_finished">読了</string>

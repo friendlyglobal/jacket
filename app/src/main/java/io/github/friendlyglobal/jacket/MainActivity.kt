@@ -73,7 +73,7 @@ import io.github.friendlyglobal.jacket.ui.home.FreeBooksScreen
 import io.github.friendlyglobal.jacket.ui.home.HomeScreen
 import io.github.friendlyglobal.jacket.ui.home.Onboarding
 import io.github.friendlyglobal.jacket.ui.home.YourReadingScreen
-import io.github.friendlyglobal.jacket.ui.home.heroBook
+import io.github.friendlyglobal.jacket.ui.home.bookNow
 import io.github.friendlyglobal.jacket.ui.rememberUprightFold
 import io.github.friendlyglobal.jacket.ui.home.onFinishedShelf
 import io.github.friendlyglobal.jacket.ui.Foldables
@@ -308,8 +308,8 @@ private fun JacketRoot(
     // re-render the library mid-flight and move the cover's starting point.
     val open = { id: String, spot: CoverSpot? ->
         haptics.tick()
-        // Not opened from a cover (a widget, the next book): its hero card if it has one.
-        coverSpot = spot ?: if (state.heroBook(missing)?.id == id) CoverSpot.HERO else CoverSpot.TILE
+        // Not opened from a cover (a widget, the next book): the one in the bar if it is there.
+        coverSpot = spot ?: if (state.bookNow(missing, readAloud.aloud())?.id == id) CoverSpot.HERO else CoverSpot.TILE
         destination = READ + id
     }
 
@@ -503,10 +503,9 @@ private fun JacketRoot(
                                             ) {
                                                 libraryGrid.requestScrollToItem(0)
                                             }
-                                            // It lands on the hero card when that shows this book and
-                                            // is in view (it heads the grid), else back on its tile.
-                                            val onHero = state.heroBook(missing)?.id == book.id &&
-                                                !state.onFinishedShelf && libraryGrid.firstVisibleItemIndex == 0
+                                            // It lands in the bar at the library's foot when that shows
+                                            // this book, else back on its tile.
+                                            val onHero = state.bookNow(missing, readAloud.aloud())?.id == book.id
                                             coverSpot = if (onHero) CoverSpot.HERO else CoverSpot.TILE
                                         },
                                         onBack = { destination = HOME },

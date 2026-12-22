@@ -65,8 +65,6 @@
     <string name="library_add_books">किताबें जोड़ें</string>
     <string name="library_all_finished">यहाँ की सभी किताबें पूरी हो गई हैं। कोई और किताब जोड़ें!</string>
     <string name="library_no_match">“%1$s” से मेल खाने वाली कोई किताब नहीं</string>
-    <string name="library_start_reading">पढ़ना शुरू करें</string>
-    <string name="library_continue_reading">पढ़ना जारी रखें</string>
     <string name="library_on_your_cover">आपके कवर पर</string>
     <string name="library_title">लाइब्रेरी</string>
     <string name="library_title_finished">पूरी हुईं</string>

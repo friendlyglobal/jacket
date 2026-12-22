@@ -93,8 +93,6 @@
     <string name="library_add_books">Add books</string>
     <string name="library_all_finished">Everything here is finished. Add another book!</string>
     <string name="library_no_match">No books match “%1$s”</string>
-    <string name="library_start_reading">START READING</string>
-    <string name="library_continue_reading">CONTINUE READING</string>
     <string name="library_on_your_cover">On your cover</string>
     <string name="library_title">Library</string>
     <string name="library_title_finished">Finished</string>
@@ -114,7 +112,7 @@
     <!-- A book in the library that is being read aloud (started from a headphone button, the notification or the widget, with the book shut). Said by a screen reader after the book's title: "Moby Dick, being read aloud". -->
     <string name="library_being_read_aloud">Being read aloud</string>
     <string name="library_read_aloud_paused">Read aloud paused</string>
-    <!-- The "Continue reading" card's Listen button while read-aloud is paused in that book: has the voice read on. (While it reads, the button is "Pause".) -->
+    <!-- The button of the bar at the library's foot while read-aloud is paused in that book: has the voice read on. (While it reads, the button is "Pause".) -->
     <string name="library_resume">Resume</string>
     <string name="library_menu_open">Open</string>
     <string name="library_menu_show_on_cover">Show on cover screen</string>

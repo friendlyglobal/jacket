@@ -73,8 +73,6 @@
     <string name="library_add_books">إضافة كتب</string>
     <string name="library_all_finished">انتهيت من كل الكتب هنا. أضف كتابًا آخر!</string>
     <string name="library_no_match">لا توجد كتب تطابق «%1$s»</string>
-    <string name="library_start_reading">ابدأ القراءة</string>
-    <string name="library_continue_reading">تابع القراءة</string>
     <string name="library_on_your_cover">على شاشة الغطاء</string>
     <string name="library_title">المكتبة</string>
     <string name="library_title_finished">المكتملة</string>

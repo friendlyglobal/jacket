@@ -9,6 +9,8 @@
     <string name="reading_this_week">This week</string>
     <string name="reading_this_month">This month</string>
     <string name="reading_this_year">This year</string>
+    <!-- The days in a row with some reading on each, up to today, with a number of days over it ("5 days"). A tile at the head of the library. -->
+    <string name="reading_streak">Streak</string>
     <!-- The most days in a row with some reading on each, with a number of days under it ("12 days"). -->
     <string name="reading_longest_streak">Longest streak</string>
     <!-- The heading over a calendar of one month whose days are coloured by how long was read on each; its two buttons go to the month before and the month after. -->

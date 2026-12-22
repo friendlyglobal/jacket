@@ -65,8 +65,6 @@
     <string name="library_add_books">Kitap ekle</string>
     <string name="library_all_finished">Buradaki tüm kitaplar bitti. Yeni bir kitap ekleyin!</string>
     <string name="library_no_match">“%1$s” ile eşleşen kitap yok</string>
-    <string name="library_start_reading">OKUMAYA BAŞLAYIN</string>
-    <string name="library_continue_reading">OKUMAYA DEVAM EDİN</string>
     <string name="library_on_your_cover">Kapak ekranında</string>
     <string name="library_title">Kitaplık</string>
     <string name="library_title_finished">Bitenler</string>

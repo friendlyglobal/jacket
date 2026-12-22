@@ -216,7 +216,7 @@ On any device:
       characters): a wrong key is refused in plain words; a right one lists the voices; a book is
       read; in flight mode, a voice on the phone reads on from the same sentence; *Remove the key*
       goes back to a voice on the phone.
-- [ ] An open foldable: the library has the whole width, with no cover, button or player across
+- [ ] An open foldable: the library has the whole width, with no cover, tile or bar across
       the crease; opened and shut, it keeps its place. Settings and the reader's sheets part at the
       crease; the handle drags and settles back on it; half-open, the panes stay on either side.
 - [ ] The welcome, on a foldable and on an ordinary phone, and "Try a sample book" on its last page.

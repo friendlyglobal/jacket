@@ -66,8 +66,6 @@
     <string name="library_add_books">Adicionar livros</string>
     <string name="library_all_finished">Você terminou tudo por aqui. Adicione outro livro!</string>
     <string name="library_no_match">Nenhum livro corresponde a “%1$s”</string>
-    <string name="library_start_reading">COMEÇAR A LER</string>
-    <string name="library_continue_reading">CONTINUAR LENDO</string>
     <string name="library_on_your_cover">Na capa</string>
     <string name="library_title">Biblioteca</string>
     <string name="library_title_finished">Concluídos</string>

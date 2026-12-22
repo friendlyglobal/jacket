@@ -63,8 +63,6 @@
     <string name="library_add_books">책 추가</string>
     <string name="library_all_finished">모든 책을 다 읽었습니다. 다른 책을 추가해 보세요!</string>
     <string name="library_no_match">“%1$s”에 해당하는 책이 없습니다</string>
-    <string name="library_start_reading">읽기 시작</string>
-    <string name="library_continue_reading">이어 읽기</string>
     <string name="library_on_your_cover">커버 화면에 표시 중</string>
     <string name="library_title">서재</string>
     <string name="library_title_finished">완독</string>

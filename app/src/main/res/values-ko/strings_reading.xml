@@ -6,6 +6,7 @@
     <string name="reading_this_week">이번 주</string>
     <string name="reading_this_month">이번 달</string>
     <string name="reading_this_year">올해</string>
+    <string name="reading_streak">연속 일수</string>
     <string name="reading_longest_streak">최장 연속 일수</string>
     <string name="reading_days_read">읽은 날</string>
     <string name="reading_previous_month">이전 달</string>

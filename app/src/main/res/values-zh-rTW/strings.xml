@@ -63,8 +63,6 @@
     <string name="library_add_books">新增書籍</string>
     <string name="library_all_finished">這裡的書都讀完了，再新增一本吧！</string>
     <string name="library_no_match">沒有符合「%1$s」的書</string>
-    <string name="library_start_reading">開始閱讀</string>
-    <string name="library_continue_reading">繼續閱讀</string>
     <string name="library_on_your_cover">外螢幕顯示中</string>
     <string name="library_title">書庫</string>
     <string name="library_title_finished">已讀完</string>

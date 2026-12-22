@@ -68,8 +68,6 @@
     <string name="library_add_books">Dodaj książki</string>
     <string name="library_all_finished">Wszystko tu jest przeczytane. Dodaj kolejną książkę!</string>
     <string name="library_no_match">Brak książek pasujących do „%1$s”</string>
-    <string name="library_start_reading">ZACZNIJ CZYTAĆ</string>
-    <string name="library_continue_reading">CZYTAJ DALEJ</string>
     <string name="library_on_your_cover">Widoczna na zewnątrz</string>
     <string name="library_title">Biblioteka</string>
     <string name="library_title_finished">Przeczytane</string>

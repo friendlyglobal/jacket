@@ -579,15 +579,18 @@ stops at Google's free million unless told otherwise, keeps what was paid for, a
 voice on the phone at the same sentence when it can't be reached.
 
 ### Open foldables (M)
-- The library has the whole width instead of a pane for one book: "Continue reading" is a card
-  along the top, told in two halves, and the shelves have an even number of covers to a row, so the
-  crease falls between two of them.
+- The library has the whole width instead of a pane for one book. The shelves have an even number
+  of covers to a row, so the crease falls between two of them.
 - Settings and every sheet part at the crease (`ui/Panes.kt`). A handle resizes the panes and
   settles back on the crease; half-open, they stay either side of it. A window with a fold gets two
   panes from 580 dp (a Galaxy Z Fold opens to about 690), others from 700.
 - The menu over selected words is two rows instead of a list that hid the page.
-- The library's header is two rows and a title, so books start higher; there is a mini player at its foot
-  (`ui/home/AloudBar.kt`); a phone on its side and a Flip's cover screen show books, not bars.
+- The library is the reader's figures and their books. The book being read moved from a card at the
+  top to a bar beside the + (`ui/home/NowBar.kt`), which is also the player while the voice reads
+  with the book shut. In the card's place are the streak and the week, with the books finished and
+  the year where there is width (`ui/home/ReadingPanel.kt`); all of it is counted on the phone.
+- The library's header is two rows and a title, so books start higher; a phone on its side and a
+  Flip's cover screen show books, not bars.
 
 ## Next
 
