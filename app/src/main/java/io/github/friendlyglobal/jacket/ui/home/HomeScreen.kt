@@ -376,7 +376,7 @@ fun HomeScreen(
                 // Your reading, from the first minute of it, unless the reader has it switched off.
                 if (hasRead && !short) {
                     item(key = "reading", span = { GridItemSpan(maxLineSpan) }) {
-                        ReadingPanel(state, wide, if (wide) 16.dp else CoverGap, onReading, Modifier.animateItem())
+                        ReadingPanel(state, wide, onReading, Modifier.animateItem())
                     }
                 }
                 item(key = "header", span = { GridItemSpan(maxLineSpan) }) {

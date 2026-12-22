@@ -211,10 +211,10 @@ are a first pass; corrections from native speakers are welcome (`app/src/main/re
 - **Your book, one tap away:** a bar beside the + holds the book you're reading. Tap it to read on,
   or its round button to listen; the ring around it is how far you are. While the voice reads with
   the book shut, the bar is its player.
-- **Reading time and streak:** the days you've read in a row and your week, day by day, at the top
-  of the library; on an open foldable or a tablet, also the books you finished and your year (off
-  in Settings if you'd rather not count). Tap it for "Your reading": this week, this month and this
-  year, a calendar of the days you read, and the books you finished.
+- **Reading time and streak:** a carousel at the top of the library with your week, day by day, the
+  days you've read in a row, the books you finished and your year (off in Settings if you'd rather
+  not count). Its last tile, "See all", opens "Your reading": this week, this month and this year, a
+  calendar of the days you read, and the books you finished.
 - **Shortcuts:** long-press Jacket's icon for the book you're reading, the one before it, and
   "Listen".
 - **What's playing:** a book being read aloud shows a small moving mark on its cover, and a mini

@@ -587,8 +587,9 @@ voice on the phone at the same sentence when it can't be reached.
 - The menu over selected words is two rows instead of a list that hid the page.
 - The library is the reader's figures and their books. The book being read moved from a card at the
   top to a bar beside the + (`ui/home/NowBar.kt`), which is also the player while the voice reads
-  with the book shut. In the card's place are the streak and the week, with the books finished and
-  the year where there is width (`ui/home/ReadingPanel.kt`); all of it is counted on the phone.
+  with the book shut. In the card's place is Material's multi-browse carousel of the week, the
+  streak, the books finished and the year (`ui/home/ReadingPanel.kt`); all of it is counted on the
+  phone. Its last tile opens "Your reading", which on an open foldable is in two halves.
 - The library's header is two rows and a title, so books start higher; a phone on its side and a
   Flip's cover screen show books, not bars.
 

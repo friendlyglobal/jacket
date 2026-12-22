@@ -26,4 +26,11 @@ class WeekReadingTest {
     @Test fun onItsFirstDayOnlyThatDayIsThere() {
         assertEquals(listOf<Long?>(5L) + List<Long?>(6) { null }, weekReading(reading, LocalDate.of(2026, 11, 29), DayOfWeek.SUNDAY))
     }
+
+    @Test
+    fun theLastDaysEndToday() {
+        val today = LocalDate.of(2026, 12, 22)
+        val reading = mapOf("2026-12-22" to 5L, "2026-12-20" to 3L, "2026-12-18" to 9L, "2026-12-23" to 7L)
+        assertEquals(listOf(0L, 3L, 0L, 5L), lastDays(reading, today, 4))
+    }
 }

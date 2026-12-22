@@ -59,6 +59,10 @@ fun weekReading(reading: Map<String, Long>, today: LocalDate, weekStart: DayOfWe
     return (0L until 7L).map { began.plusDays(it) }.map { day -> if (day > today) null else reading[day.toString()] ?: 0L }
 }
 
+/** The time read on each of the last [count] days, in milliseconds, [today] being the last of them. */
+fun lastDays(reading: Map<String, Long>, today: LocalDate, count: Int): List<Long> =
+    (count - 1 downTo 0).map { reading[today.minusDays(it.toLong()).toString()] ?: 0L }
+
 /** The longest run of days in a row with reading on each, in all the days kept. */
 fun longestStreak(reading: Map<String, Long>): Int {
     val read = readingDays(reading).filterValues { it >= READ_DAY_MS }.keys.sorted()

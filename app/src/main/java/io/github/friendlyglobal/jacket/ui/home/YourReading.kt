@@ -76,6 +76,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.friendlyglobal.jacket.R
 import io.github.friendlyglobal.jacket.data.Book
 import io.github.friendlyglobal.jacket.data.LibraryState
@@ -92,6 +93,7 @@ import io.github.friendlyglobal.jacket.data.readingShade
 import io.github.friendlyglobal.jacket.data.readingStreak
 import io.github.friendlyglobal.jacket.data.readingTotals
 import io.github.friendlyglobal.jacket.data.weekDays
+import io.github.friendlyglobal.jacket.data.weekReading
 import io.github.friendlyglobal.jacket.ui.CoverImage
 import io.github.friendlyglobal.jacket.ui.JacketIcons
 import io.github.friendlyglobal.jacket.ui.MorphBadge
@@ -102,6 +104,7 @@ import io.github.friendlyglobal.jacket.ui.decorative
 import io.github.friendlyglobal.jacket.ui.fitOnOneLine
 import io.github.friendlyglobal.jacket.ui.predictiveBack
 import io.github.friendlyglobal.jacket.ui.rememberHaptics
+import io.github.friendlyglobal.jacket.ui.roomForTwoPanes
 import io.github.friendlyglobal.jacket.ui.spoken
 import java.time.Instant
 import java.time.LocalDate
@@ -116,10 +119,13 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * "Your reading": the time read this week, this month and this year, the longest run of days in a
- * row, a calendar of the days read (the more read on a day, the deeper its colour) and the books
+ * "Your reading": the time read this week (day by day), this month and this year, the days read in
+ * a row and the longest run of them, a calendar of the days read (the more read on a day, the deeper its colour) and the books
  * finished, with the day each was. All of it from what the library already keeps; nothing leaves
- * the phone. Opened from the line of today's reading in the library, and from Settings.
+ * the phone. Opened from the tiles at the head of the library, and from Settings.
+ *
+ * In a wide window the totals and the calendar are side by side, and the books in two columns: two
+ * halves, so that on an open foldable nothing lies across the crease.
  *
  * Listening is reading here: the time the voice read a book aloud is in every total, and each
  * says how much of it was listened to ("4 hr listened"), as each finished book says the time
@@ -134,6 +140,7 @@ fun YourReadingScreen(state: LibraryState, onBack: () -> Unit) {
     val totals = remember(state.reading, today, weekStart) { readingTotals(state.reading, today, weekStart) }
     // How much of each was listened to: counted the same way, from the days' listening.
     val listened = remember(state.listened, today, weekStart) { readingTotals(state.listened, today, weekStart) }
+    val week = remember(state.reading, today, weekStart) { weekReading(state.reading, today, weekStart) }
     val longest = remember(state.reading) { longestStreak(state.reading) }
     val streak = remember(state.reading, today) { readingStreak(state.reading, today) }
     val months = remember(state.reading, today) { readingMonths(state.reading, today) }
@@ -144,6 +151,7 @@ fun YourReadingScreen(state: LibraryState, onBack: () -> Unit) {
         stringResource(R.string.stats_today, readToday).takeIf { readToday > 0 },
         stringResource(R.string.stats_streak, streak).takeIf { streak > 1 },
     ).joinToString(stringResource(R.string.separator))
+    val wide = roomForTwoPanes()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection).predictiveBack(onBack),
@@ -164,12 +172,24 @@ fun YourReadingScreen(state: LibraryState, onBack: () -> Unit) {
                 top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp,
             ),
         ) {
-            val column = Modifier.widthIn(max = 640.dp).fillMaxWidth()
+            val column = Modifier.widthIn(max = if (wide) 1080.dp else 640.dp).fillMaxWidth()
+            val figures = @Composable { half: Modifier ->
+                Totals(totals, week, weekDays(weekStart).indexOf(today.dayOfWeek), listened, streak, longest, readToday > 0, locale, half)
+            }
+            val calendar = @Composable { half: Modifier -> ReadingCalendar(state.reading, months, today, locale, half) }
 
-            item { Totals(totals, listened, longest, locale, column.padding(top = 8.dp)) }
-
-            item { SectionTitle(stringResource(R.string.reading_days_read), column) }
-            item { ReadingCalendar(state.reading, months, today, locale, column) }
+            if (wide) {
+                item {
+                    Row(column.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(HalvesGap)) {
+                        figures(Modifier.weight(1f))
+                        calendar(Modifier.weight(1f))
+                    }
+                }
+            } else {
+                item { figures(column.padding(top = 8.dp)) }
+                item { SectionTitle(stringResource(R.string.reading_days_read), column) }
+                item { calendar(column) }
+            }
 
             item { SectionTitle(stringResource(R.string.reading_books_finished), column) }
             if (finished.isEmpty()) {
@@ -180,6 +200,17 @@ fun YourReadingScreen(state: LibraryState, onBack: () -> Unit) {
                         modifier = column.padding(horizontal = 16.dp),
                     )
                 }
+            } else if (wide) {
+                val rows = finished.chunked(2)
+                itemsIndexed(rows, key = { _, row -> row[0].id }) { index, row ->
+                    Row(column.padding(bottom = ListItemDefaults.SegmentedGap).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(HalvesGap)) {
+                        row.forEachIndexed { side, book ->
+                            // (The second column is a book shorter when they are odd in number.)
+                            FinishedBook(book, index, if (side == 0) rows.size else finished.size / 2, locale, Modifier.weight(1f).fillMaxHeight())
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
             } else {
                 itemsIndexed(finished, key = { _, book -> book.id }) { index, book ->
                     FinishedBook(book, index, finished.size, locale, column.padding(bottom = ListItemDefaults.SegmentedGap))
@@ -188,6 +219,9 @@ fun YourReadingScreen(state: LibraryState, onBack: () -> Unit) {
         }
     }
 }
+
+/** Between the halves of the page in a wide window. */
+private val HalvesGap = 16.dp
 
 /** The name of a part of the page: a heading, so a screen reader can go from part to part. */
 @Composable
@@ -199,11 +233,21 @@ private fun SectionTitle(text: String, modifier: Modifier) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// This week, this month, this year, and the longest streak
+// This week, this month, this year, and the days in a row
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun Totals(totals: ReadingTotals, listened: ReadingTotals, longest: Int, locale: Locale, modifier: Modifier) {
+private fun Totals(
+    totals: ReadingTotals,
+    week: List<Long?>,
+    weekday: Int,
+    listened: ReadingTotals,
+    streak: Int,
+    longest: Int,
+    readToday: Boolean,
+    locale: Locale,
+    modifier: Modifier,
+) {
     // Side by side while there's room for two; one under the other with the phone's font turned up.
     val stacked = LocalDensity.current.fontScale > 1.3f
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -217,6 +261,7 @@ private fun Totals(totals: ReadingTotals, listened: ReadingTotals, longest: Int,
             listened = listened.week,
             locale = locale,
             modifier = Modifier.fillMaxWidth(),
+            under = { WeekBars(week, weekday, locale, Modifier.fillMaxWidth().padding(top = 16.dp).height(88.dp), bar = 16.dp) },
         )
         val monthTile = @Composable { tile: Modifier ->
             Tile(
@@ -247,18 +292,43 @@ private fun Totals(totals: ReadingTotals, listened: ReadingTotals, longest: Int,
                 yearTile(Modifier.weight(1f).fillMaxHeight())
             }
         }
-        val days = remember(longest, locale) { MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE).format(Measure(longest, MeasureUnit.DAY)) }
-        Tile(
-            label = stringResource(R.string.reading_longest_streak),
-            value = days,
-            said = days,
-            modifier = Modifier.fillMaxWidth(),
-            badge = {
-                MorphBadge(MaterialShapes.SoftBurst, MaterialTheme.colorScheme.tertiaryContainer, Modifier.size(44.dp)) {
-                    Icon(JacketIcons.Check, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
-                }
-            },
-        )
+        val streakTile = @Composable { tile: Modifier ->
+            val days = daysInARow(streak, locale)
+            Tile(
+                label = stringResource(R.string.reading_streak),
+                value = days,
+                said = days,
+                container = MaterialTheme.colorScheme.tertiaryContainer,
+                content = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = tile,
+                badge = { FlameBadge(readToday) },
+                badgeOnTop = !stacked,
+            )
+        }
+        val longestTile = @Composable { tile: Modifier ->
+            val days = daysInARow(longest, locale)
+            Tile(
+                label = stringResource(R.string.reading_longest_streak), value = days, said = days, modifier = tile,
+                badge = {
+                    MorphBadge(MaterialShapes.SoftBurst, MaterialTheme.colorScheme.tertiaryContainer, Modifier.size(44.dp)) {
+                        Icon(JacketIcons.Check, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                    }
+                },
+                badgeOnTop = streak > 0 && !stacked,
+            )
+        }
+        // (With no run of days on, only the longest there was.)
+        when {
+            streak == 0 -> longestTile(Modifier.fillMaxWidth())
+            stacked -> {
+                streakTile(Modifier.fillMaxWidth())
+                longestTile(Modifier.fillMaxWidth())
+            }
+            else -> Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                streakTile(Modifier.weight(1f).fillMaxHeight())
+                longestTile(Modifier.weight(1f).fillMaxHeight())
+            }
+        }
     }
 }
 
@@ -280,7 +350,12 @@ private fun Tile(
     listened: Long = 0L,
     locale: Locale = Locale.ROOT,
     badge: (@Composable () -> Unit)? = null,
+    /** In a tile half as wide, the badge goes over the words instead of before them. */
+    badgeOnTop: Boolean = false,
+    /** A picture of the number, for the eye only. */
+    under: (@Composable () -> Unit)? = null,
 ) {
+    val quiet = if (container == MaterialTheme.colorScheme.surfaceContainerHigh) MaterialTheme.colorScheme.onSurfaceVariant else content
     val heard = listened.takeIf { it >= READ_DAY_MS }
     val heardShown = heard?.let { stringResource(R.string.reading_listened, readingTime(it, locale, MeasureFormat.FormatWidth.SHORT)) }
     val heardSaid = heard?.let { stringResource(R.string.reading_listened, readingTime(it, locale, MeasureFormat.FormatWidth.WIDE)) }
@@ -291,21 +366,26 @@ private fun Tile(
         modifier = modifier.clearAndSetSemantics { contentDescription = phrase },
     ) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = if (large) 20.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (badge != null) {
+            if (badge != null && !badgeOnTop) {
                 badge()
                 Spacer(Modifier.width(16.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.labelLarge, color = if (large) content else MaterialTheme.colorScheme.onSurfaceVariant)
+                if (badge != null && badgeOnTop) {
+                    badge()
+                    Spacer(Modifier.height(12.dp))
+                }
+                Text(label, style = MaterialTheme.typography.labelLarge, color = quiet)
                 Spacer(Modifier.height(2.dp))
                 val style = if (large) MaterialTheme.typography.displaySmallEmphasized else MaterialTheme.typography.titleLargeEmphasized
-                Text(value, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis, autoSize = if (large) fitOnOneLine(style) else null)
+                OneLine(value, style, if (large) 20.sp else 13.sp)
                 if (heardShown != null) {
                     Text(
                         heardShown, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        color = if (large) content else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = quiet,
                     )
                 }
+                under?.invoke()
             }
         }
     }
