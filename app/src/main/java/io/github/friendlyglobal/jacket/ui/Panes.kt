@@ -7,10 +7,11 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -57,9 +58,12 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -239,26 +243,48 @@ private fun PaneHandle(
     val gap = modifier.width(PaneGap).fillMaxHeight()
     if (!enabled) return Box(gap)
     val haptics = rememberHaptics()
-    val density = LocalDensity.current
     val interaction = remember { MutableInteractionSource() }
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val label = stringResource(R.string.pane_resize)
     val place by rememberUpdatedState(onPlace)
     val reset by rememberUpdatedState(onReset)
+    val drag by rememberUpdatedState(onDrag)
+    val letGo by rememberUpdatedState(onLetGo)
+    val placed = remember { PlacedAt() }
     Box(gap, contentAlignment = Alignment.Center) {
         VerticalDragHandle(
             interactionSource = interaction,
             modifier = Modifier
                 .pointerInput(Unit) { detectTapGestures(onDoubleTap = { haptics.tick(); reset() }) }
-                .draggable(
-                    rememberDraggableState { delta -> onDrag(with(density) { delta.toDp().value }) },
-                    Orientation.Horizontal,
-                    interactionSource = interaction,
-                    startDragImmediately = true,
-                    reverseDirection = !ltr,
-                    onDragStarted = { haptics.tick() },
-                    onDragStopped = { onLetGo() },
-                )
+                .onPlaced { placed.at = it }
+                .pointerInput(ltr) {
+                    // Where the finger is in the window. The handle moves as it is dragged, so how
+                    // far the finger has gone can't be told from the handle: it would lag behind.
+                    fun PointerInputChange.across() = placed.at?.takeIf { it.isAttached }?.localToRoot(position)?.x ?: position.x
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        // (Until it has moved a little it may be a tap, the first of two perhaps.)
+                        var gone = 0f
+                        val start = awaitHorizontalTouchSlopOrCancellation(down.id) { change, over -> change.consume(); gone = over } ?: return@awaitEachGesture
+                        val dragging = DragInteraction.Start()
+                        interaction.tryEmit(dragging)
+                        haptics.tick()
+                        var last = start.across() - gone
+                        try {
+                            while (true) {
+                                val finger = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                                val x = finger.across()
+                                if (x != last) drag((if (ltr) x - last else last - x).toDp().value)
+                                last = x
+                                finger.consume()
+                                if (!finger.pressed) break
+                            }
+                        } finally {
+                            interaction.tryEmit(DragInteraction.Stop(dragging))
+                            letGo()
+                        }
+                    }
+                }
                 .pointerHoverIcon(ResizeIcon)
                 .onKeyEvent { event ->
                     val step = when (event.key) {
@@ -279,6 +305,9 @@ private fun PaneHandle(
         )
     }
 }
+
+/** Where the handle was last placed: read by its gestures, and by nothing that is drawn. */
+private class PlacedAt(var at: LayoutCoordinates? = null)
 
 private val ResizeIcon = PointerIcon(android.view.PointerIcon.TYPE_HORIZONTAL_DOUBLE_ARROW)
 
