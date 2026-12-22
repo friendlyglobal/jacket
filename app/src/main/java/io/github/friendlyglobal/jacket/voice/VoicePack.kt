@@ -64,8 +64,8 @@ data class VoicePack(
     val default: String = "",
     /**
      * The accent it speaks a language with, where that language has more than one, as a region
-     * by language ("pt" to "PT": its Portuguese is Portugal's). A reader from elsewhere (Brazil)
-     * starts on the phone's own voice in that language, which speaks theirs.
+     * by language ("pt" to "BR": its Portuguese is Brazil's). A reader who speaks it that way is
+     * given it before a voice with another accent.
      */
     val accents: Map<String, String> = emptyMap(),
     /**
@@ -84,6 +84,9 @@ data class VoicePack(
 
     /** Whether every one of its files can be downloaded. */
     val downloadable: Boolean get() = downloads.isNotEmpty() && files.values.toSet() == downloads.map { it.name }.toSet()
+
+    /** Its voices speak from the cloud: each sentence is sent away, and may be paid for. */
+    val inCloud: Boolean get() = engine == ENGINE_CLOUD
 
     val defaultVoice: PackVoice get() = voice(default) ?: voices.first()
 
@@ -108,6 +111,9 @@ data class VoicePack(
 
 const val ENGINE_SUPERTONIC = "supertonic"
 const val ENGINE_PIPER = "piper"
+
+/** Not a model at all: a voice that is asked for over the internet, with the listener's own key (see [CloudVoices]). */
+const val ENGINE_CLOUD = "cloud"
 
 /**
  * Where most readers of a language with several accents are, for a book and a phone that give no
@@ -181,6 +187,10 @@ fun languageKey(tag: String?): String {
  * Where a language has several accents and a voice for the reader's own (Brazil's Portuguese for
  * a Brazilian, see [accentFor]), that voice reads it, unless another was chosen for that very
  * language: a voice picked for every book was not picked for its accent in this one.
+ *
+ * A cloud voice is only ever one that was chosen by name: Jacket doesn't send a book's words away,
+ * or spend the listener's money, on its own account. While it can't be had (no connection, no key
+ * on this phone), it is as if nothing had been chosen: a voice on the phone reads.
  */
 fun chooseVoice(
     language: String?,
@@ -195,6 +205,7 @@ fun chooseVoice(
         val pack = packs.firstOrNull { it.id == ref?.pack } ?: return null
         return ref?.takeIf { pack.voice(it.voice) != null && pack.speaks(key) }
     }
+    fun outOfReach(voice: String?): Boolean = VoiceRef.parse(voice)?.let { it.pack == CLOUD_PACK && usable(it) == null } == true
     val forLanguage = byLanguage[key]
     if (forLanguage == VoiceRef.SYSTEM) return null
     // Chosen for this very language, it reads it whatever its accent.
@@ -202,9 +213,10 @@ fun chooseVoice(
     if (chosen == VoiceRef.SYSTEM) return null
     // The voice that speaks as the reader does, if there is one.
     val heard = accentFor(language, phone)
-    val own = packs.firstOrNull { it.speaks(key) && it.hasAccentOf(heard) }?.let { VoiceRef(it.id, it.defaultVoice.id) }
-    val other = own ?: packs.firstOrNull { it.speaks(key) }?.let { VoiceRef(it.id, it.defaultVoice.id) }
-    if (chosen != null) {
+    val onPhone = packs.filterNot { it.inCloud }
+    val own = onPhone.firstOrNull { it.speaks(key) && it.hasAccentOf(heard) }?.let { VoiceRef(it.id, it.defaultVoice.id) }
+    val other = own ?: onPhone.firstOrNull { it.speaks(key) }?.let { VoiceRef(it.id, it.defaultVoice.id) }
+    if (chosen != null && !outOfReach(chosen)) {
         val ref = VoiceRef.parse(chosen)
         // A chosen voice that is no longer there leaves the reading to the phone's.
         val pack = packs.firstOrNull { it.id == ref?.pack }?.takeIf { ref != null && it.voice(ref.voice) != null } ?: return null
@@ -217,8 +229,8 @@ fun chooseVoice(
         }
     }
     if (preferred == null) return null
-    // Natural beats the phone's voice for most people, even with another accent (Portugal's
-    // Portuguese where there is no Brazilian voice): the picker names the accent.
+    // Natural beats the phone's voice for most people, even with another accent (Brazil's
+    // Portuguese, for a reader in Portugal): the picker names the accent.
     return own ?: usable(preferred) ?: other
 }
 

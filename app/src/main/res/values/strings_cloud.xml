@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_reads_on">The cloud voice can\'t be reached. %1$s reads on.</string>
+</resources>

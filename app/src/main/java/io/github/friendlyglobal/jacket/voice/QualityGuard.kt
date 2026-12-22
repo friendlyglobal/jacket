@@ -38,7 +38,7 @@ package io.github.friendlyglobal.jacket.voice
  * how that setting is doing.
  */
 internal data class QualityGuard(
-    /** How many times the model refines its sound, from [FEWEST_STEPS] to [FULL_STEPS]. */
+    /** How many times the model refines its sound, from [FEWEST_STEPS] to [finest]. */
     val steps: Int = FULL_STEPS,
     /** The pace it went by when the last sentence was made: the middle one of the last three (of two, the slower). */
     val pace: Float = 0f,
@@ -52,7 +52,16 @@ internal data class QualityGuard(
     val patience: Int = CLIMB_AFTER,
     /** [steps] was last climbed to, and hasn't held for long enough yet to be taken as safe. */
     val trying: Boolean = false,
+    /** The most passes it may climb to: [FULL_STEPS], or on a phone that is plugged in, [FINEST_STEPS]. */
+    val finest: Int = FULL_STEPS,
 ) {
+    /** The same, allowed to climb as far as [finest]: straight back to it from anything finer, up to it only as the phone has room. */
+    fun within(finest: Int): QualityGuard = when {
+        finest == this.finest -> this
+        steps > finest -> copy(finest = finest, steps = finest, recent = emptyList(), settled = 0, trying = false, oneStepUp = 0f)
+        else -> copy(finest = finest)
+    }
+
     /**
      * Even the lightest setting can't keep up: two of the last three sentences made with the
      * fewest passes took about as long to make as to hear. The reader suggests another voice.
@@ -71,7 +80,7 @@ internal data class QualityGuard(
      * sentence (the phone busy with something else for a moment) doesn't say so. The voice then
      * runs on more cores, while the phone is cool (see [ModelHost.threadsFor]).
      */
-    val shortOfSpeed: Boolean get() = steps < FULL_STEPS || (recent.size >= RECENT && pace > EASE)
+    val shortOfSpeed: Boolean get() = steps < FULL_STEPS || (steps == FULL_STEPS && recent.size >= RECENT && pace > EASE)
 
     /**
      * The guard after a sentence made at [steps] passes at [sentencePace] (the seconds it took to
@@ -88,7 +97,7 @@ internal data class QualityGuard(
         val held = trying && count >= MOST_PATIENCE
         val now = copy(
             pace = middle,
-            oneStepUp = if (steps < FULL_STEPS) paceWith(steps + 1, middle, steps) else 0f,
+            oneStepUp = if (steps < finest) paceWith(steps + 1, middle, steps) else 0f,
             recent = seen,
             settled = count,
             patience = if (held) CLIMB_AFTER else patience,
@@ -97,9 +106,11 @@ internal data class QualityGuard(
         val runningDry = inHand < Cushion.LOW_SECONDS
         val room = caughtUp || inHand >= Cushion.ROOMY_SECONDS
         val to = when {
+            // Finer than it need be, and no longer with room to spare: a pass less, well before it falls behind.
+            steps > FULL_STEPS && twoAgree { it > EASE } -> steps - 1
             steps > FEWEST_STEPS && runningDry && twoAgree { it > BEHIND } ->
                 if (twoAgree { paceWith(steps - 1, it, steps) >= BEHIND }) FEWEST_STEPS else steps - 1
-            steps < FULL_STEPS && room && count >= patience && twoAgree { paceWith(steps + 1, it, steps) < CLIMB } -> steps + 1
+            steps < finest && room && count >= patience && twoAgree { paceWith(steps + 1, it, steps) < (if (steps < FULL_STEPS) CLIMB else CLIMB_FINER) } -> steps + 1
             else -> steps
         }
         if (to == steps) return now
@@ -114,8 +125,11 @@ internal data class QualityGuard(
     }
 
     companion object {
-        /** The most passes: the voice at its finest. */
+        /** The voice as it is made on a battery: more passes than this are heard only by a close listener, and cost as much again. */
         const val FULL_STEPS = 5
+
+        /** The most passes, for a phone that is plugged in, and for speech made beforehand (see PrepareSpeech.kt). */
+        const val FINEST_STEPS = 8
 
         /** The fewest: a little rougher, and the quickest to make. (Two passes sound clearly worse, and aren't used.) */
         const val FEWEST_STEPS = 3
@@ -128,6 +142,9 @@ internal data class QualityGuard(
 
         /** A pass is added only where the pace with it is reckoned to stay under this. */
         const val CLIMB = 0.9f
+
+        /** The same past [FULL_STEPS]: only for a phone with plenty of room. */
+        const val CLIMB_FINER = 0.7f
 
         /** With the fewest passes and still slower than this, the phone can't keep this voice up. */
         const val CANT_KEEP_UP = 0.95f

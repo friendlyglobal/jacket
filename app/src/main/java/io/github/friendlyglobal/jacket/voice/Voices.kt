@@ -3,15 +3,18 @@ package io.github.friendlyglobal.jacket.voice
 import android.app.ActivityManager
 import android.content.Context
 import android.content.res.AssetManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.util.Log
 import io.github.friendlyglobal.jacket.data.Settings
 import io.github.friendlyglobal.jacket.library
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -19,6 +22,9 @@ import java.io.File
  * language. They run on the phone, and the text they speak goes nowhere. Their files are
  * downloaded once, when the listener agrees (see [VoiceDownloads]); a build can also carry them
  * inside the app (see app/build.gradle.kts).
+ *
+ * Beside them, a listener who brings a key of their own can pick one of Google's (see
+ * [CloudVoices]): that one does send the text away, and says so before it is ever used.
  */
 class Voices(private val context: Context) {
     private val host = ModelHost(context)
@@ -41,9 +47,22 @@ class Voices(private val context: Context) {
     /** The packs whose files came inside the app. */
     private val inApp: Set<String> = packs.filter(::bundled).mapTo(HashSet()) { it.id }
 
+    /** Google's voices, for a listener who has given a key of their own. */
+    internal val cloud = CloudVoices(context) { refresh() }
+
+    /** Every pack there is to choose from: [packs], and the cloud's while there is a key for it. */
+    val everyPack: List<VoicePack> get() = packs + listOfNotNull(cloud.state.value.pack)
+
     private val _ready = MutableStateFlow(readyNow())
 
-    /** The packs on this phone, ready to speak, by id: those that came inside the app and those downloaded and checked. */
+    /** The speech kept on this phone: made ahead while it charged, and what the cloud voice was paid for. */
+    internal val prepared = SpeechShelves(File(context.noBackupFilesDir, "speech/made"), MOST_PREPARED_BYTES)
+    internal val bought = SpeechShelves(File(context.noBackupFilesDir, "speech/bought"), MOST_BOUGHT_BYTES)
+
+    /**
+     * The packs ready to speak, by id: those that came inside the app, those downloaded and
+     * checked, and the cloud's while it can be reached.
+     */
     val ready: StateFlow<Set<String>> = _ready.asStateFlow()
 
     /** Downloading the voices, and offering them. */
@@ -81,7 +100,7 @@ class Voices(private val context: Context) {
     /** Running hot: Android is holding the processor back hard. */
     private val hot: Boolean get() = thermal >= PowerManager.THERMAL_STATUS_SEVERE
 
-    fun pack(id: String): VoicePack? = packs.firstOrNull { it.id == id }
+    fun pack(id: String): VoicePack? = everyPack.firstOrNull { it.id == id }
 
     /** Whether [pack] is on this phone, ready to speak. */
     fun isReady(pack: VoicePack): Boolean = pack.id in _ready.value
@@ -91,7 +110,7 @@ class Voices(private val context: Context) {
 
     /** Which natural voice reads [language] now, of those on this phone; null for the phone's own voice. */
     fun choose(language: String?, settings: Settings = context.library.state.value.settings): VoiceRef? =
-        chooseVoice(language, settings.voice, settings.voices, packs.filter { it.id in _ready.value }, preferred)
+        chooseVoice(language, settings.voice, settings.voices, everyPack.filter { it.id in _ready.value }, preferred)
 
     /**
      * Which natural voice would read [language] if every voice were on the phone: the one to offer
@@ -100,12 +119,13 @@ class Voices(private val context: Context) {
     fun wanted(language: String?, settings: Settings = context.library.state.value.settings): VoiceRef? =
         chooseVoice(language, settings.voice, settings.voices, packs, preferred)
 
-    /** Looks again at which packs are on the phone: one has just been downloaded, or removed. */
+    /** Looks again at which packs can speak: one has just been downloaded, or removed, or the cloud's has come or gone. */
     internal fun refresh() {
         _ready.value = readyNow()
     }
 
     private fun readyNow(): Set<String> = packs.filter { it.id in inApp || store.isReady(it) }.mapTo(HashSet()) { it.id }
+        .apply { if (cloud.state.value.up) add(CLOUD_PACK) }
 
     /** Whether this build carries [pack]'s files inside the app. */
     private fun bundled(pack: VoicePack): Boolean {
@@ -123,23 +143,49 @@ class Voices(private val context: Context) {
         else -> null
     }
 
-    /** Opens [ref] for speaking; null if its files can't be read. */
-    internal suspend fun open(ref: VoiceRef): NaturalSpeech? {
+    /** Opens [ref] for speaking; null if its files can't be read. [bookId] is the book it will read, if it is one: there may be speech kept for it. */
+    internal suspend fun open(ref: VoiceRef, bookId: String? = null): NaturalSpeech? {
         val pack = pack(ref.pack)?.takeIf(::isReady) ?: return null
         val voice = pack.voice(ref.voice) ?: return null
+        if (pack.inCloud) {
+            val source = withContext(Dispatchers.IO) { cloud.source(voice) } ?: return null
+            val shelf = bookId?.let { withContext(Dispatchers.IO) { bought.of(it) } }
+            return NaturalSpeech(source, shelf, _health)
+        }
+        val shelf = bookId?.let { withContext(Dispatchers.IO) { prepared.of(it) } }
         val model = runCatching { host.acquire(pack, warm) }
             .onFailure { Log.e(TAG, "Couldn't load ${ref.pack}", it) }
             .getOrNull() ?: return null
         val power = context.getSystemService(PowerManager::class.java)
-        return NaturalSpeech(host, model, voice.speaker, _health, warm = { warm }, hot = { hot }, thermal = { thermal }, screenOn = { power?.isInteractive != false })
+        return NaturalSpeech(
+            ModelSource(host, model, ref, voice.speaker), shelf, _health,
+            warm = { warm }, hot = { hot }, thermal = { thermal }, screenOn = { power?.isInteractive != false }, charging = ::charging,
+        )
     }
+
+    /** The phone is plugged in. */
+    private fun charging(): Boolean = runCatching { context.getSystemService(BatteryManager::class.java)?.isCharging == true }.getOrDefault(false)
+
+    /**
+     * [ref]'s model, to make speech with that nobody is waiting for (see PrepareSpeech.kt); to be
+     * closed after. Null if it can't be loaded, or if it isn't one that runs on the phone.
+     */
+    internal suspend fun maker(ref: VoiceRef): ClipSource? {
+        val pack = pack(ref.pack)?.takeIf { isReady(it) && !it.inCloud } ?: return null
+        val voice = pack.voice(ref.voice) ?: return null
+        val model = runCatching { host.acquire(pack, warm) }.onFailure { Log.e(TAG, "Couldn't load ${ref.pack}", it) }.getOrNull() ?: return null
+        return ModelSource(host, model, ref, voice.speaker)
+    }
+
+    /** The phone is too warm to be given work nobody is waiting for. */
+    internal val needsRest: Boolean get() = warm
 
     /**
      * Loads [ref]'s model ahead of its first sentence: it is kept a while after (see [ModelHost]),
      * so a voice about to take over starts promptly.
      */
     internal suspend fun preload(ref: VoiceRef) {
-        val pack = pack(ref.pack)?.takeIf(::isReady) ?: return
+        val pack = pack(ref.pack)?.takeIf { isReady(it) && !it.inCloud } ?: return
         runCatching { host.acquire(pack, warm) }.getOrNull()?.let(host::release)
     }
 
@@ -155,6 +201,12 @@ class Voices(private val context: Context) {
 
     private companion object {
         const val TAG = "JacketVoice"
+
+        /** The most room speech made ahead may take: some three and a half hours of it. */
+        const val MOST_PREPARED_BYTES = 280L * 1024 * 1024
+
+        /** The most a cloud voice's may: some six hours of it (it is made at a lower rate). */
+        const val MOST_BOUGHT_BYTES = 280L * 1024 * 1024
     }
 }
 

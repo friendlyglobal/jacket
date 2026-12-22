@@ -274,6 +274,8 @@ class VoiceDownloads internal constructor(private val context: Context, private 
      */
     fun offerFor(language: String?, settings: Settings): Offer? {
         if (prefs.getBoolean(PHONE_VOICE, false)) return null
+        // (The cloud's voice, while it is the one reading, leaves nothing to offer.)
+        if (voices.choose(language, settings)?.pack == CLOUD_PACK) return null
         val pack = voices.wanted(language, settings)?.let { voices.pack(it.pack) } ?: return null
         val state = state(pack)
         if (state.ready || state.downloading || !pack.downloadable || pack.id in offered) return null

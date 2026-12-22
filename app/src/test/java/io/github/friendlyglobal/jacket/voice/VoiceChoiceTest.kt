@@ -83,7 +83,7 @@ class VoiceChoiceTest {
     fun aBrazilianReaderKeepsTheNaturalVoiceWhateverItsAccent() {
         val pt = listOf(pack.copy(accents = mapOf("pt" to "PT")))
         val brazil = java.util.Locale.forLanguageTag("pt-BR")
-        // Natural, though it speaks Portugal's Portuguese: better than the phone's for most readers.
+        // Natural, though (in this pack) it speaks Portugal's Portuguese: better than the phone's for most readers.
         assertEquals(first, chooseVoice("pt", null, emptyMap(), pt, first, brazil))
         assertEquals(first, chooseVoice("pt-BR", null, emptyMap(), pt, first, java.util.Locale.US))
         assertEquals(VoiceRef("natural", "M1"), chooseVoice("pt", "natural/M1", emptyMap(), pt, first, brazil))

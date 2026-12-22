@@ -45,6 +45,13 @@ class PtBrPhonemesTest {
     )
 
     @Test
+    fun theVowelOfAVerbInTheFirstPerson() = said(
+        // The verbs in "-er" close it, those in "-ar" open it.
+        "prometo" to "prˌomˈetʊ", "meto" to "mˈetʊ", "desço" to "dˈesʊ", "cresça" to "krˈesæ",
+        "interpreto" to "ˌiŋteɾəprˈɛtʊ", "pego" to "pˈɛɡʊ", "mostro" to "mˈɔstrʊ", "observo" to "ˌobsˈɛɾəvʊ",
+    )
+
+    @Test
     fun nasalVowelsAndDiphthongs() = said(
         "campo" to "kˈɐ̃mpʊ", "canto" to "kˈɐ̃ŋtʊ", "tempo" to "tˈeɪmpʊ", "dente" to "dˈeɪŋtʃy", "fim" to "fˈiŋ",
         "bom" to "bˈoŋ", "mundo" to "mˈũŋdʊ", "pão" to "pˈɐ̃ʊ̃", "mãe" to "mˈɐ̃y", "põe" to "pˈõj", "lições" to "lisˈõjs",

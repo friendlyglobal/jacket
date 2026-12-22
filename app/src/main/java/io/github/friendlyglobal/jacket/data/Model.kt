@@ -313,6 +313,8 @@ data class Settings(
     val collection: String? = null,
     /** Read aloud, the small numbers that point to notes are passed over. */
     val skipNoteNumbers: Boolean = true,
+    /** While the phone charges, the next hours of the book being listened to are made into speech (see PrepareSpeech.kt). */
+    val prepareSpeech: Boolean = true,
     /**
      * The screen stays on while the voice reads, as it does while the book is read by eye. Off
      * (as it starts), the screen turns off after the phone's own timeout while the voice reads on:
@@ -420,6 +422,7 @@ internal object LibraryJson {
             put("voices", JSONObject().apply { state.settings.voices.forEach { (language, voice) -> put(language, voice) } })
             put("collection", state.settings.collection ?: JSONObject.NULL)
             put("skipNoteNumbers", state.settings.skipNoteNumbers)
+            put("prepareSpeech", state.settings.prepareSpeech)
             put("screenOnWhileListening", state.settings.screenOnWhileListening)
             put("sideBySide", state.settings.sideBySide)
         })
@@ -501,6 +504,7 @@ internal object LibraryJson {
                 collection = if (s.isNull("collection")) null else s.optString("collection").takeIf { it.isNotEmpty() },
                 // Libraries and backups from before there was the choice: notes' numbers are passed over.
                 skipNoteNumbers = s.optBoolean("skipNoteNumbers", true),
+                prepareSpeech = s.optBoolean("prepareSpeech", true),
                 screenOnWhileListening = s.optBoolean("screenOnWhileListening", false),
                 // Libraries and backups from before there was the choice: pages side by side where they fit.
                 sideBySide = s.optBoolean("sideBySide", true),

@@ -54,10 +54,21 @@ class NaturalTtsPreferencesEditor(initial: NaturalTtsPreferences) : PreferencesE
 }
 
 /**
+ * A stretch of the book as the voice comes to it: a paragraph, or part of one that is in a
+ * language of its own ([own], where the book says so). [language] is the one it is cut into sentences by.
+ */
+data class Passage(val text: String, val language: String? = null, val own: String? = language)
+
+/**
  * Remembers the sentences Readium has cut the book into, in the order it will ask for them, so
  * the engine can make the next ones while it speaks. Readium asks for one sentence at a time and
  * says nothing of what follows; but it cuts each paragraph up a moment before it reads it, with
  * the tokenizer this wraps.
+ *
+ * One paragraph ahead is not far where the paragraphs are short: in a page of talk ("Yes." "Are
+ * you sure?") it is a second or two of speech, too little to make the next ones calmly in. So
+ * the chapter's own paragraphs are given to it too ([follow]), and what comes next is cut from
+ * those, the same way, for as far ahead as the voice asks.
  */
 class SentenceLookahead(
     /**
@@ -65,37 +76,107 @@ class SentenceLookahead(
      * remembered as they will be said, since that is how the engine is asked for them.
      */
     private val edits: SpeechEdits = SpeechEdits(),
+    /** How a paragraph in a language is cut into sentences. */
+    private val cutter: (Language?) -> (String) -> List<IntRange> = { language -> DefaultTextContentTokenizer(TextUnit.Sentence, language)::tokenize },
 ) {
-    private val paragraphs = ArrayDeque<List<String>>()
+    /** A paragraph Readium has cut, and its sentences as they will be said. */
+    private class Cut(val text: String?, val sentences: List<String>)
+
+    private val paragraphs = ArrayDeque<Cut>()
+
+    /** The chapter being read, in order, and where in it the voice was last seen to be. */
+    private var chapter: List<Passage> = emptyList()
+    private var place = -1
+    private val cuts = HashMap<Int, List<String>>()
+    private val cutters = HashMap<String, (String) -> List<IntRange>>()
 
     /** Wraps Readium's sentence tokenizer for [language]. */
-    fun tokenizer(language: Language?): TextTokenizer {
-        val sentences = DefaultTextContentTokenizer(TextUnit.Sentence, language)
-        return TextTokenizer { text ->
-            edits.sentences(text) { joinTitles(it, sentences.tokenize(it)) }
-                .also { ranges -> note(ranges.map { edits.spoken(text.substring(it)).spoken }) }
-        }
+    fun tokenizer(language: Language?): TextTokenizer = TextTokenizer { text ->
+        ranges(text, language).also { ranges -> note(said(text, ranges), text) }
     }
 
+    /** The chapter the voice is in ([passages], in order), and what comes after it if that is known too. */
     @Synchronized
-    internal fun note(sentences: List<String>) {
+    fun follow(passages: List<Passage>) {
+        @Suppress("NAME_SHADOWING")
+        val passages = passages.filter { it.text.any(Char::isLetterOrDigit) }
+        // The same chapter with more after it: the voice is where it was.
+        val more = passages.size >= chapter.size && chapter.isNotEmpty() && passages.subList(0, chapter.size) == chapter
+        chapter = passages
+        if (!more) place = -1
+        cuts.clear()
+    }
+
+    /** The sentences of [passage] as they will be said: exactly what the engine will be asked for when the voice gets there. */
+    @Synchronized
+    fun sentencesOf(passage: Passage): List<String> = passage.language?.let(::Language).let { said(passage.text, ranges(passage.text, it)) }
+
+    @Synchronized
+    private fun ranges(text: String, language: Language?): List<IntRange> {
+        val cut = cutters.getOrPut(language?.code.orEmpty()) { cutter(language) }
+        return edits.sentences(text) { joinTitles(it, cut(it)) }
+    }
+
+    /** (A row of asterisks is no sentence: Readium passes over what has no letter or number in it.) */
+    private fun said(text: String, ranges: List<IntRange>): List<String> =
+        ranges.map { text.substring(it) }.filter { sentence -> sentence.any(Char::isLetterOrDigit) }.map { edits.spoken(it).spoken }
+
+    @Synchronized
+    internal fun note(sentences: List<String>, text: String? = null) {
         if (sentences.isEmpty()) return
-        paragraphs.addLast(sentences)
+        paragraphs.addLast(Cut(text, sentences))
         while (paragraphs.size > KEPT) paragraphs.removeFirst()
     }
 
-    /** The sentences that follow [sentence], nearest first: the rest of its paragraph, then the next one's. */
+    /**
+     * The sentences that follow [sentence], nearest first, [count] at most: the rest of its
+     * paragraph, then those of the paragraphs after it. They stop where the language changes: the
+     * voice is asked for those in another.
+     */
     @Synchronized
     fun after(sentence: String, count: Int = 2): List<String> {
-        val at = paragraphs.indexOfLast { sentence in it }
+        val at = paragraphs.indexOfLast { sentence in it.sentences }
         if (at < 0) return emptyList()
-        val rest = paragraphs[at].let { it.subList(it.lastIndexOf(sentence) + 1, it.size) }
-        return (rest + paragraphs.getOrNull(at + 1).orEmpty()).take(count)
+        val here = paragraphs[at]
+        val out = here.sentences.let { it.subList(it.lastIndexOf(sentence) + 1, it.size) }.toMutableList()
+        val from = here.text?.let { placeOf(it, before = paragraphs.getOrNull(at - 1)?.text, after = paragraphs.getOrNull(at + 1)?.text) } ?: -1
+        if (from < 0) {
+            // Not a paragraph of the chapter it was given (or it was given none): what Readium has cut so far.
+            out += paragraphs.getOrNull(at + 1)?.sentences.orEmpty()
+        } else {
+            var next = from + 1
+            while (out.size < count && next < chapter.size && languageKey(chapter[next].language) == languageKey(chapter[from].language)) {
+                out += cuts.getOrPut(next) { sentencesOf(chapter[next]) }
+                next++
+            }
+        }
+        return out.take(count)
+    }
+
+    /**
+     * Where in the chapter the paragraph [text] is. The same few words ("— Yes.") may stand in it
+     * many times over: they are told apart by what stands [before] and [after] them, and by where
+     * the voice last was, which it mostly goes on from.
+     */
+    private fun placeOf(text: String, before: String?, after: String?): Int {
+        if (chapter.getOrNull(place)?.text == text && (before == null || chapter.getOrNull(place - 1)?.text == before)) return place
+        val all = chapter.indices.filter { chapter[it].text == text }
+        fun neighbours(i: Int): Int =
+            (if (before != null && chapter.getOrNull(i - 1)?.text == before) 1 else 0) + (if (after != null && chapter.getOrNull(i + 1)?.text == after) 1 else 0)
+        val best = all.maxOfOrNull(::neighbours) ?: return -1
+        val likely = all.filter { neighbours(it) == best }
+        val found = likely.firstOrNull { it > place } ?: likely.first()
+        if (found >= 0) {
+            // Those gone by won't be asked for again soon.
+            if (found > place) cuts.keys.removeAll { it <= found }
+            place = found
+        }
+        return found
     }
 
     /** True if [sentence] closes its paragraph: the voice takes a longer breath after it. */
     @Synchronized
-    fun endsParagraph(sentence: String): Boolean = paragraphs.lastOrNull { sentence in it }?.last() == sentence
+    fun endsParagraph(sentence: String): Boolean = paragraphs.lastOrNull { sentence in it.sentences }?.sentences?.last() == sentence
 
     private companion object {
         const val KEPT = 16
@@ -161,10 +242,7 @@ class NaturalTtsEngine internal constructor(
         speaking = requestId
         listener?.onStart(requestId)
         // A passage in another language the voice knows is read in that language.
-        val spoken = language?.code?.takeUnless { forced }?.let(::languageKey)?.takeIf { it in pack.languages }
-            ?: languageKey(_settings.value.language.code).takeIf { it in pack.languages }
-            ?: "en".takeIf { it in pack.languages }
-            ?: pack.languages.first()
+        val spoken = spokenLanguage(pack, language?.code?.takeUnless { forced }, _settings.value.language.code)
         // As many as the fastest reading makes ahead: the voice takes what its pace calls for.
         speech.speak(requestId, text, spoken, lookahead.endsParagraph(text), lookahead.after(text, NaturalSpeech.MOST_AHEAD))
     }
@@ -191,6 +269,13 @@ class NaturalTtsEngine internal constructor(
     )
 }
 
+/** The language [pack] reads a passage in: the [passage]'s own, if it gives one the voice knows, else the [book]'s, else English. */
+internal fun spokenLanguage(pack: VoicePack, passage: String?, book: String?): String =
+    passage?.let(::languageKey)?.takeIf { it in pack.languages }
+        ?: languageKey(book).takeIf { it in pack.languages }
+        ?: "en".takeIf { it in pack.languages }
+        ?: pack.languages.first()
+
 /** Makes a [NaturalTtsEngine] for a book: [ref] is the voice chosen for it. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class NaturalTtsEngineProvider(
@@ -199,6 +284,8 @@ class NaturalTtsEngineProvider(
     private val lookahead: SentenceLookahead,
     /** The language to read in when the book's own isn't to be trusted. */
     private val language: String?,
+    /** Which of the library's books it is: there may be speech kept for it (see [SpeechShelf]). */
+    private val bookId: String? = null,
 ) : TtsEngineProvider<NaturalTtsSettings, NaturalTtsPreferences, NaturalTtsPreferencesEditor, NaturalTtsEngine.Error, NaturalTtsEngine.Voice> {
 
     override suspend fun createEngine(
@@ -207,7 +294,7 @@ class NaturalTtsEngineProvider(
     ): Try<TtsEngine<NaturalTtsSettings, NaturalTtsPreferences, NaturalTtsEngine.Error, NaturalTtsEngine.Voice>, org.readium.r2.shared.util.Error> {
         val pack = voices.pack(ref.pack)
         val voice = pack?.voice(ref.voice)
-        val speech = voices.open(ref)
+        val speech = voices.open(ref, bookId)
         if (pack == null || voice == null || speech == null) return Try.failure(DebugError("The natural voice couldn't be loaded."))
         val book = Language(language ?: publication.metadata.language?.code ?: pack.languages.first())
         return Try.success(NaturalTtsEngine(speech, pack, voice, lookahead, book, forced = language != null, initialPreferences))

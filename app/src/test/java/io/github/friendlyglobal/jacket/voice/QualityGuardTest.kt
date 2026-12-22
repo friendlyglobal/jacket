@@ -397,4 +397,36 @@ class QualityGuardTest {
         assertTrue(QualityGuard().after(0.85f, 20f).struggling)
         assertTrue(QualityGuard(steps = 4).after(0.3f, 20f).struggling)
     }
+
+    @Test
+    fun `plugged in, it climbs past the usual finest only where there is plenty of room`() {
+        fun settle(full: Float): QualityGuard {
+            var guard = QualityGuard().within(FINEST)
+            repeat(60) { guard = guard.after(full * (guard.steps + 1f) / (FULL_STEPS + 1f), 20f) }
+            return guard
+        }
+        assertEquals(FINEST, settle(0.3f).steps)
+        // Eight passes would take 0.75 of the time: short of that, and not back below the usual five.
+        assertEquals(7, settle(0.5f).steps)
+        assertEquals(FULL_STEPS, settle(0.7f).steps)
+    }
+
+    @Test
+    fun `unplugged, it is back to the usual at once`() {
+        val fine = QualityGuard(steps = FINEST, finest = FINEST)
+        assertEquals(FULL_STEPS, fine.within(FULL_STEPS).steps)
+        assertEquals(3, QualityGuard(steps = 3, finest = FINEST).within(FULL_STEPS).steps)
+        assertEquals(FULL_STEPS, QualityGuard().within(FINEST).steps)
+    }
+
+    @Test
+    fun `finer than usual is given up well before the voice falls behind`() {
+        var guard = QualityGuard(steps = FINEST, finest = FINEST)
+        guard = guard.after(0.85f, 30f).after(0.85f, 30f)
+        assertEquals(FINEST - 1, guard.steps)
+        // And a phone kept busy that way isn't put to work on more of its cores for it.
+        assertFalse(QualityGuard(steps = FINEST, finest = FINEST, recent = listOf(0.85f, 0.85f, 0.85f), pace = 0.85f).shortOfSpeed)
+    }
+
+    private val FINEST = QualityGuard.FINEST_STEPS
 }

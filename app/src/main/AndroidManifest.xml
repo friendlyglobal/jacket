@@ -7,9 +7,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
-    <!-- For one thing only: downloading a natural voice from GitHub, once, after the listener
-         agrees (voice/VoiceDownload.kt, the only code that opens a connection; a unit test,
-         NetworkUseTest, keeps it that way). Books can't use it: their pages' web views are kept
+    <!-- For two things only, and a unit test (NetworkUseTest) keeps it that way: downloading a
+         natural voice from GitHub, once, after the listener agrees (voice/VoiceDownload.kt), and
+         Google's cloud voices, for a listener who turns them on with a key of their own
+         (voice/CloudSpeech.kt). Books can't use it: their pages' web views are kept
          off the network (reader/OfflinePages.kt). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Whether the phone is online, and on mobile data, so the voice's size is said and agreed to
@@ -141,6 +142,13 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </receiver>
+
+        <!-- The next hours of the book being listened to, made into speech while the phone charges
+             (reader/PrepareSpeech.kt). Only Android can start it. -->
+        <service
+            android:name=".reader.PrepareService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Home-screen widget; the Samsung meta-data also offers it on the Galaxy Z Flip cover screen (Flex Window). -->
         <receiver

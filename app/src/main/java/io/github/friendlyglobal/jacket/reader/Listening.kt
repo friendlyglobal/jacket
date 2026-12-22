@@ -106,6 +106,9 @@ class Listening(private val app: Application) {
     /** Listening time: it runs while the voice is really speaking, and what it counts goes to the library as reading time. */
     private val listened = ListeningClock()
 
+    /** The book the voice was last speaking from, until it stops. */
+    private var lastSpeaking: String? = null
+
     /** And the time the player is up (the voice speaking, paused or getting ready), which a page on screen isn't read in (see [listeningMs]). */
     private val playerUp = ListeningClock()
 
@@ -207,7 +210,13 @@ class Listening(private val app: Application) {
         scope.launch {
             snapshotFlow { voice?.takeIf { it.listen.active && it.listen.playing && !it.listen.preparing }?.bookId }.collectLatest { speaking ->
                 count(listened.speaking(speaking, SystemClock.uptimeMillis()))
-                if (speaking == null) return@collectLatest
+                if (speaking == null) {
+                    // What comes next in the book just listened to can be made while the phone charges.
+                    lastSpeaking?.let { PrepareSpeech.heard(app, it) }
+                    lastSpeaking = null
+                    return@collectLatest
+                }
+                lastSpeaking = speaking
                 while (true) {
                     delay(LISTENED_EVERY_MS)
                     count(listened.tick(SystemClock.uptimeMillis()))
