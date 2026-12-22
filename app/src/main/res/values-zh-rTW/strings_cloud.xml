@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">雲端語音</string>
+    <string name="cloud_voice_description">Google 的語音，使用你自己的金鑰。需要網路。</string>
+    <string name="cloud_voice_tag">雲端，來自 Google</string>
+    <string name="cloud_voice_female">女聲</string>
+    <string name="cloud_voice_male">男聲</string>
+    <string name="cloud_setup_body">Google 最自然的語音可以朗讀你的書，使用你在自己帳號中建立的 Google Cloud 金鑰。</string>
+    <string name="cloud_setup_sends">朗讀的每句話都會用你的金鑰透過網際網路傳送給 Google。除此之外不會傳送任何內容，也沒有其他人會收到。手機上的語音仍和以前一樣私密。</string>
+    <string name="cloud_setup_cost">Google 每月免費提供 %1$s 個字元，大約兩本小說，超出的部分由 Google 向你的帳號收費。除非你另外選擇，Jacket 會在此停下。</string>
+    <string name="cloud_setup_how">在 Google Cloud 中啟用 Text-to-Speech API 並建立 API 金鑰，然後貼到這裡。</string>
+    <string name="cloud_open_google">開啟 Google Cloud</string>
+    <string name="cloud_key">API 金鑰</string>
+    <string name="cloud_key_stays">加密儲存在這支手機上，不會進入任何備份。</string>
+    <string name="cloud_use_key">使用這個金鑰</string>
+    <string name="cloud_checking">正在檢查金鑰…</string>
+    <string name="cloud_key_ending">結尾為 %1$s 的金鑰</string>
+    <string name="cloud_used">本月已用 %1$s / %2$s 個免費字元，依這支手機統計</string>
+    <string name="cloud_stop_at_free">到免費上限時停止</string>
+    <string name="cloud_stop_description">用完後，由手機上的語音繼續朗讀。</string>
+    <string name="cloud_remove_key">移除金鑰</string>
+    <string name="cloud_not_in_language">Google 的語音不支援%1$s。</string>
+    <string name="cloud_private">雲端語音是例外：朗讀時，每句話都會用你的金鑰傳送給 Google。</string>
+    <string name="cloud_problem_unreachable">無法連線到 Google。請檢查網路連線。</string>
+    <string name="cloud_problem_key">Google 無法辨識這個金鑰。請確認是否完整複製。</string>
+    <string name="cloud_problem_not_allowed">這個金鑰無法使用 Text-to-Speech API。請在 Google Cloud 中啟用，並允許金鑰使用。</string>
+    <string name="cloud_problem_quota">Google 表示這個金鑰暫時已達上限。請稍後再試。</string>
+    <string name="cloud_problem_refused">Google 無法朗讀這段內容。請換一個語音試試。</string>
+    <string name="cloud_problem_limit">本月的免費字元已用完。下個月之前由手機上的語音朗讀。</string>
+    <string name="cloud_reads_on">無法連線到雲端語音。由%1$s繼續朗讀。</string>
+    <string name="prepare_title">充電時預先準備</string>
+    <string name="prepare_description">手機充電時，語音會為你正在聽的書準備好接下來幾小時的內容。音質最佳，聆聽時也更省電。</string>
+    <string name="prepare_size">這支手機上已準備 %1$s</string>
+</resources>

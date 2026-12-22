@@ -7,10 +7,10 @@ with line numbers as of 1.0.1 (`ce1a143`), so they will drift.
 The research behind this list (November 2026) leaned on reader forums, other apps' feature pages
 and Google's own guidelines. It shows which way to go, not how many people asked.
 
-Every item has to keep Jacket's rules: no use of the internet beyond downloading a voice from
-GitHub when the listener agrees (one class, `voice/VoiceDownload.kt`, and a test that fails if
-anything else connects), no GPL code, no ads or tracking, plain-language UI, and nothing labelled
-"AI".
+Every item has to keep Jacket's rules: no use of the internet beyond a voice, when the listener
+asks (downloading one from GitHub, `voice/VoiceDownload.kt`; and Google's cloud voices with the
+listener's own key, `voice/CloudSpeech.kt`; a test fails if anything else connects), no GPL code,
+no ads or tracking, plain-language UI, and nothing labelled "AI".
 
 ## Shipped in 1.1 (11 November 2026)
 
@@ -551,6 +551,47 @@ minute of speech:
   a real phone. The sound is unchanged: with a fixed seed, Supertonic's output is identical sample
   for sample.
 
+## Shipped in 1.7 (22 December 2026)
+
+A better voice, above all in Portuguese, and a real layout for open foldables.
+
+### Portuguese that sounds less like a machine (M)
+- Supertonic's Portuguese was labelled "Portugal", and so never offered first to Brazilians. It
+  isn't: it says "ti" and "di" the Brazilian way. Labelled right, Sofia is where a Brazilian
+  reader starts; Caio (Piper) stays for those who like it, or want the smaller download.
+- Of 90 words checked by transcribing them back, Supertonic got 3 wrong at 5 steps and 1 at 8.
+- Pauses by punctuation (`voice/Breath.kt`): a comma, a full stop, a dialogue dash and a new
+  paragraph no longer all get the same silence.
+- Caio's "prometo" and its kin have the right vowel (`voice/ptbr/PtBrWords.kt`).
+- Looked at and left out: Kokoro and Pocket TTS, at 9 and 5.6 times Caio's work on the processor
+  against Supertonic's 2.6. Worth another look if Supertonic doesn't convince.
+
+### Speech prepared while the phone charges (M)
+Android runs a job when the phone is plugged in (`reader/PrepareSpeech.kt`): it makes the next
+three hours of the last book listened to, at the voice's best quality, and keeps them on the
+phone (`voice/SpeechShelf.kt`, about 80 MB an hour, 280 MB at most). It stops when unplugged, when
+the phone warms up and when someone listens, and forgets a book not listened to for four days.
+
+### Google's cloud voices, with the listener's own key (M)
+Off until a key is added, never chosen by Jacket itself, and only the sentence, the voice and the
+key are sent (`voice/CloudSpeech.kt`, `voice/CloudVoices.kt`). It counts the month's characters,
+stops at Google's free million unless told otherwise, keeps what was paid for, and hands over to a
+voice on the phone at the same sentence when it can't be reached.
+
+### Open foldables (M)
+- The library has the whole width instead of a pane for one book. The shelves have an even number
+  of covers to a row, so the crease falls between two of them.
+- Settings and every sheet part at the crease (`ui/Panes.kt`). A handle resizes the panes and
+  settles back on the crease; half-open, they stay either side of it. A window with a fold gets two
+  panes from 580 dp (a Galaxy Z Fold opens to about 690), others from 700.
+- The menu over selected words is two rows instead of a list that hid the page.
+- The library is the reader's figures and their books. The book being read moved from a card at the
+  top to a bar beside the + (`ui/home/NowBar.kt`), which is also the player while the voice reads
+  with the book shut. In the card's place are the streak and the week, with the books finished and
+  the year where there is width (`ui/home/ReadingPanel.kt`); all of it is counted on the phone.
+- The library's header is two rows and a title, so books start higher; a phone on its side and a
+  Flip's cover screen show books, not bars.
+
 ## Next
 
 ### Android Auto (M)
@@ -573,8 +614,10 @@ Choose a book on the car's screen and have it read from where it was left.
 - **Listening to a book in another language, translated on the phone:** translation on the
   phone needs either the internet or models far larger than the whole app.
 - **"Currently reading" from Hardcover and Open Library, and ISBN scanning for covers:** both
-  need the internet, which Jacket uses only to download voices. Jacket already makes covers and
+  need the internet, which Jacket uses only for voices. Jacket already makes covers and
   lets you design one.
+- **ElevenLabs and other cloud voices:** one service is enough to look after, and Google's is the
+  one with a free monthly amount that covers a couple of books.
 - **Cloud sync, accounts, online catalogues (OPDS), fetching web articles:** all need the internet.
   Handing a word off to a dictionary or translate app already works (`reader/EpubReader.kt:718`).
 - **Orientation lock:** Android 16 ignores it on screens 600dp and wider

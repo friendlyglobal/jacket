@@ -68,8 +68,6 @@
     <string name="library_add_books">Dodaj książki</string>
     <string name="library_all_finished">Wszystko tu jest przeczytane. Dodaj kolejną książkę!</string>
     <string name="library_no_match">Brak książek pasujących do „%1$s”</string>
-    <string name="library_start_reading">ZACZNIJ CZYTAĆ</string>
-    <string name="library_continue_reading">CZYTAJ DALEJ</string>
     <string name="library_on_your_cover">Widoczna na zewnątrz</string>
     <string name="library_title">Biblioteka</string>
     <string name="library_title_finished">Przeczytane</string>
@@ -83,7 +81,9 @@
     <string name="library_shelf_finished_count">Przeczytane · %1$d</string>
     <string name="library_search_placeholder">Szukaj tytułów i autorów</string>
     <string name="library_clear_search">Wyczyść wyszukiwanie</string>
+    <string name="library_sort">Sortuj książki</string>
     <string name="library_more_options">Więcej opcji</string>
+    <string name="pane_resize">Zmień rozmiar paneli</string>
     <string name="library_add_file_again">Dodaj plik ponownie</string>
     <string name="library_finished_badge">Przeczytana</string>
     <string name="library_new_badge">Nowa</string>
@@ -103,7 +103,7 @@
     <string name="library_empty_message">Dodaj plik EPUB, PDF, FB2, komiks CBZ lub plik tekstowy. Jacket przechowuje prywatną kopię i podczas czytania pokazuje okładkę na ekranie zewnętrznym albo w widżecie ekranu zewnętrznego.</string>
     <string name="onboarding_next">Dalej</string>
     <string name="onboarding_skip">Pomiń</string>
-    <string name="onboarding_private">Twoje książki zostają na tym telefonie. Jacket nie wymaga konta i łączy się z internetem tylko po to, by na Twoją prośbę pobrać głos.</string>
+    <string name="onboarding_private">Twoje książki zostają na tym telefonie. Jacket nie wymaga konta i łączy się z internetem tylko po głos, na Twoją prośbę.</string>
 
     <string name="settings_title">Ustawienia</string>
     <string name="settings_subtitle">Profil, ekran zewnętrzny i czytanie</string>

@@ -96,7 +96,7 @@ internal data class PlayerFace(
  * What the library shows of read-aloud while it is in view: the book the voice is on, and whether
  * it is reading (or about to) rather than paused. With a book on a shelf being read aloud (started
  * from a headphone button, the notification, the widget or the car, no reader open), its cover
- * says so, and the "Continue reading" card's Listen button pauses it and takes it up again.
+ * says so, and the bar at the library's foot pauses it and takes it up again.
  */
 data class Aloud(val bookId: String, val playing: Boolean)
 

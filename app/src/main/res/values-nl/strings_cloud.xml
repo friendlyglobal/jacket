@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">Cloudstem</string>
+    <string name="cloud_voice_description">De stemmen van Google, met een eigen sleutel. Heeft internet nodig.</string>
+    <string name="cloud_voice_tag">Cloud, van Google</string>
+    <string name="cloud_voice_female">Vrouwelijk</string>
+    <string name="cloud_voice_male">Mannelijk</string>
+    <string name="cloud_setup_body">De natuurlijkste stemmen van Google kunnen je boeken voorlezen, met een Google Cloud-sleutel die je in je eigen account maakt.</string>
+    <string name="cloud_setup_sends">Elke zin die wordt gelezen, gaat met jouw sleutel via internet naar Google. Er wordt verder niets verstuurd, en niemand anders krijgt hem. De stemmen op je telefoon blijven net zo privé als altijd.</string>
+    <string name="cloud_setup_cost">Google geeft je %1$s tekens gratis per maand, ongeveer twee romans, en brengt de rest bij je account in rekening. Jacket stopt daar, tenzij je anders kiest.</string>
+    <string name="cloud_setup_how">Zet in Google Cloud de Text-to-Speech API aan en maak een API-sleutel. Plak die daarna hier.</string>
+    <string name="cloud_open_google">Google Cloud openen</string>
+    <string name="cloud_key">API-sleutel</string>
+    <string name="cloud_key_stays">Versleuteld bewaard op deze telefoon, en in geen enkele back-up.</string>
+    <string name="cloud_use_key">Deze sleutel gebruiken</string>
+    <string name="cloud_checking">Sleutel controleren…</string>
+    <string name="cloud_key_ending">Sleutel eindigt op %1$s</string>
+    <string name="cloud_used">%1$s van %2$s gratis tekens gebruikt deze maand, geteld op deze telefoon</string>
+    <string name="cloud_stop_at_free">Stoppen bij de gratis limiet</string>
+    <string name="cloud_stop_description">Zijn ze op, dan leest een stem op je telefoon verder.</string>
+    <string name="cloud_remove_key">Sleutel verwijderen</string>
+    <string name="cloud_not_in_language">De stemmen van Google spreken deze taal niet: %1$s.</string>
+    <string name="cloud_private">De cloudstem is de uitzondering: terwijl die leest, gaat elke zin met jouw sleutel naar Google.</string>
+    <string name="cloud_problem_unreachable">Google is niet bereikbaar. Controleer je verbinding.</string>
+    <string name="cloud_problem_key">Google herkent deze sleutel niet. Controleer of je hem helemaal hebt gekopieerd.</string>
+    <string name="cloud_problem_not_allowed">Deze sleutel mag de Text-to-Speech API niet gebruiken. Zet die aan in Google Cloud en sta hem toe voor de sleutel.</string>
+    <string name="cloud_problem_quota">Google zegt dat deze sleutel voorlopig aan zijn limiet zit. Probeer het later opnieuw.</string>
+    <string name="cloud_problem_refused">Google kon dit niet uitspreken. Probeer een andere stem.</string>
+    <string name="cloud_problem_limit">De gratis tekens van deze maand zijn op. Tot volgende maand leest een stem op je telefoon voor.</string>
+    <string name="cloud_reads_on">De cloudstem is niet bereikbaar. %1$s leest verder.</string>
+    <string name="prepare_title">Voorbereiden tijdens opladen</string>
+    <string name="prepare_description">Terwijl je telefoon oplaadt, bereidt de stem de volgende uren voor van het boek waar je naar luistert. Zo klinkt hij op zijn best, en luisteren kost minder batterij.</string>
+    <string name="prepare_size">%1$s klaar op deze telefoon</string>
+</resources>

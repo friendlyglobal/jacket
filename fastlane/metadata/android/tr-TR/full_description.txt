@@ -39,7 +39,7 @@ KENDİ DİLİNİZDE
 Türkçe, İngilizce, İspanyolca, Brezilya Portekizcesi, Fransızca, İtalyanca, Almanca, Felemenkçe, Lehçe, Rusça, Ukraynaca, Arapça, Hintçe, Endonezce, Japonca, Korece, Basitleştirilmiş ve Geleneksel Çince.
 
 GİZLİLİK
-• İnternet yalnızca tek bir iş için: siz kabul ederseniz Jacket bir sesi GitHub'dan bir kez indirir. Hiçbir şey yüklenmez ve onda açtığınız kitaplar ağa bağlanamaz. Sesler doğrudan telefonunuzda konuşur.
+• İnternet yalnızca ses için ve yalnızca siz isteyince: GitHub'dan bir kez ses indirmek veya kendi anahtarınızla Google'ın bulut seslerini kullanmak için; ikincisinde okunan her cümle Google'a gönderilir. Siz anahtar ekleyene kadar kapalıdır. Açtığınız kitaplar ağa bağlanamaz.
 • Hesap yok, reklam yok, analiz yok, izleme yok.
 • Seçtiğiniz bir dosyaya yedekleme: kitap listesi, konumlar, yer işaretleri, vurgular ve ayarlar (kitap dosyaları hariç).
 • Apache License 2.0 kapsamında ücretsiz ve açık kaynak: https://github.com/friendlyglobal/jacket

@@ -1,5 +1,6 @@
 package io.github.friendlyglobal.jacket.ui.voices
 
+import io.github.friendlyglobal.jacket.ui.AdaptiveSheet
 import android.text.format.Formatter
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -30,7 +31,6 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -130,7 +130,7 @@ fun VoiceOfferSheet(offer: VoiceDownloads.Offer, onDismiss: () -> Unit) {
     val haptics = rememberHaptics()
     val mobile = remember { downloads.onMobileData() }
     val size = sizeText(downloads.state(offer.pack).left.takeIf { it > 0 } ?: offer.pack.bytes)
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    AdaptiveSheet(onGone = onDismiss) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 16.dp).navigationBarsPadding(),
         ) {

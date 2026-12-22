@@ -39,7 +39,7 @@ EN TU IDIOMA
 Español, inglés, portugués de Brasil, francés, italiano, alemán, neerlandés, polaco, ruso, ucraniano, turco, árabe, hindi, indonesio, japonés, coreano, y chino simplificado y tradicional.
 
 PRIVACIDAD
-• Solo se conecta para una cosa: descargar una voz de GitHub, una vez, si lo aceptas. No se sube nada, y tus libros no pueden conectarse a la red. Las voces hablan en el propio móvil.
+• Internet solo para la voz y solo si lo pides: descargar una de GitHub, una vez, o usar las voces en la nube de Google con tu clave, que envían a Google cada frase leída. Los libros no usan la red.
 • Sin cuentas, sin anuncios, sin analíticas, sin rastreo.
 • Copia de seguridad en el archivo que elijas: tu lista de libros, posiciones, marcadores, resaltados y ajustes (no los archivos de los libros).
 • Gratis y de código abierto con la Apache License 2.0: https://github.com/friendlyglobal/jacket

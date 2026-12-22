@@ -1,5 +1,6 @@
 package io.github.friendlyglobal.jacket.reader
 
+import io.github.friendlyglobal.jacket.voice.Passage
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.readium.r2.shared.publication.Locator
@@ -77,20 +78,35 @@ internal class SpokenFile(val blocks: List<Content.TextElement>) {
  * is gone through), so the last few are kept: the voice stays in a file for a chapter at a time.
  */
 internal class SpokenFiles(private val publication: Publication) {
-    private val kept = LinkedHashMap<String, SpokenFile>()
+    @Volatile
+    private var kept: Map<String, SpokenFile> = emptyMap()
     private val reading = Mutex()
 
-    suspend fun of(file: Url, mediaType: MediaType): SpokenFile = reading.withLock {
+    suspend fun of(file: Url, mediaType: MediaType): SpokenFile {
         val name = file.removeFragment().toString()
-        kept[name]?.let { return@withLock it }
-        SpokenFile(publication.textBlocks(file, mediaType)).also { read ->
-            // A file that couldn't be read just now (the book is closing, say) isn't kept as empty.
-            if (read.blocks.isNotEmpty()) {
-                kept[name] = read
-                if (kept.size > KEPT) kept.remove(kept.keys.first())
+        // One that is here is had at once, even while another is being read (the next chapter, say).
+        kept[name]?.let { return it }
+        return reading.withLock {
+            kept[name] ?: SpokenFile(publication.textBlocks(file, mediaType)).also { read ->
+                // A file that couldn't be read just now (the book is closing, say) isn't kept as empty.
+                if (read.blocks.isNotEmpty()) {
+                    val all = kept + (name to read)
+                    kept = if (all.size > KEPT) all - all.keys.first() else all
+                }
             }
         }
     }
+
+    /**
+     * What the voice reads in [file], in order, each passage with the language it is cut into
+     * sentences by: [chosen] if the listener chose one, else the passage's own, else the book's
+     * ([said]). Just as Readium does it (see [io.github.friendlyglobal.jacket.voice.SentenceLookahead]).
+     * From the file's block [from] on.
+     */
+    suspend fun passages(file: Url, mediaType: MediaType, chosen: String?, said: String?, from: Int = 0): List<Passage> =
+        of(file, mediaType).blocks.drop(from).flatMap { block ->
+            block.segments.map { it.language?.code.let { own -> Passage(it.text, chosen ?: own ?: said, own) } }
+        }
 
     /**
      * [sentence], one of the voice's, as a place the pages can go by: with how far down its file

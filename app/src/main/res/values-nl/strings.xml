@@ -64,8 +64,6 @@
     <string name="library_add_books">Boeken toevoegen</string>
     <string name="library_all_finished">Alles hier is uitgelezen. Voeg nog een boek toe!</string>
     <string name="library_no_match">Geen boeken voor “%1$s”</string>
-    <string name="library_start_reading">BEGIN MET LEZEN</string>
-    <string name="library_continue_reading">VERDER LEZEN</string>
     <string name="library_on_your_cover">Buiten zichtbaar</string>
     <string name="library_title">Bibliotheek</string>
     <string name="library_title_finished">Uitgelezen</string>
@@ -77,7 +75,9 @@
     <string name="library_shelf_finished_count">Uitgelezen · %1$d</string>
     <string name="library_search_placeholder">Zoek op titel of auteur</string>
     <string name="library_clear_search">Zoekopdracht wissen</string>
+    <string name="library_sort">Boeken sorteren</string>
     <string name="library_more_options">Meer opties</string>
+    <string name="pane_resize">Formaat van deelvensters aanpassen</string>
     <string name="library_add_file_again">Bestand opnieuw toevoegen</string>
     <string name="library_finished_badge">Uitgelezen</string>
     <string name="library_new_badge">Nieuw</string>
@@ -97,7 +97,7 @@
     <string name="library_empty_message">Voeg een EPUB-, PDF-, FB2-, CBZ-strip- of tekstbestand toe. Jacket bewaart een privékopie en zet de omslag op je buitenscherm, of in een coverschermwidget, terwijl je leest.</string>
     <string name="onboarding_next">Volgende</string>
     <string name="onboarding_skip">Overslaan</string>
-    <string name="onboarding_private">Je boeken blijven op deze telefoon. Jacket heeft geen account en gaat alleen online om een stem te downloaden als jij dat vraagt.</string>
+    <string name="onboarding_private">Je boeken blijven op deze telefoon. Jacket heeft geen account en gaat alleen online voor een stem, als jij dat vraagt.</string>
 
     <string name="settings_title">Instellingen</string>
     <string name="settings_subtitle">Profiel, coverscherm en lezen</string>

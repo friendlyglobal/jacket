@@ -39,7 +39,7 @@ W TWOIM JĘZYKU
 Polski, angielski, hiszpański, portugalski (Brazylia), francuski, włoski, niemiecki, niderlandzki, rosyjski, ukraiński, turecki, arabski, hindi, indonezyjski, japoński, koreański oraz chiński uproszczony i tradycyjny.
 
 PRYWATNOŚĆ
-• Internet tylko do jednego: Jacket raz pobiera głos z GitHuba, jeśli się zgodzisz. Nic nie jest wysyłane, a otwierane w nim książki nie mogą połączyć się z siecią. Głosy mówią na samym telefonie.
+• Internet tylko dla głosu i na Twoją prośbę: by raz pobrać głos z GitHuba albo, z własnym kluczem, użyć głosów Google z chmury, co wysyła do Google każde czytane zdanie. Książki nie łączą się z siecią.
 • Bez kont, reklam, analityki i śledzenia.
 • Kopia zapasowa do wybranego pliku: lista książek, pozycje, zakładki, zaznaczenia i ustawienia (bez plików książek).
 • Darmowe i otwarte oprogramowanie na licencji Apache License 2.0: https://github.com/friendlyglobal/jacket

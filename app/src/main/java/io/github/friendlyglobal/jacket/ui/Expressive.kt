@@ -87,6 +87,10 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.coerceIn
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -327,15 +331,23 @@ fun <T> ConnectedChoice(
     check: Boolean = true,
 ) {
     val haptics = rememberHaptics()
-    // With the phone's font size turned up, three or four words side by side run out of room on
-    // a narrow screen ("Co", "Book", "Highl"). Then each button keeps its room for its word: no
-    // tick or swatch beside it (the fill and shape still say which is chosen), less padding, and
-    // the word as large as fits.
+    // Three or four words side by side run out of room on a narrow screen, or on half of an open
+    // one, and the sooner the larger the phone's font ("Co", "Book", "Highl"). Each button keeps
+    // its room for its word: first the tick and the swatch beside it go (the fill and shape still
+    // say which is chosen), then most of the padding, and last the word is as large as fits.
     val density = LocalDensity.current
     var width by remember { mutableIntStateOf(0) }
-    val each = with(density) { width.toDp() } / options.size.coerceAtLeast(1)
-    val tight = density.fontScale > 1.15f && width > 0 && each < TIGHT_BELOW * density.fontScale
-    val fitted = fitOnOneLine(MaterialTheme.typography.labelLarge)
+    val style = MaterialTheme.typography.labelLarge
+    val measurer = rememberTextMeasurer()
+    val words = options.map { label(it) }
+    val longest = remember(words, style, density) { words.maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width } ?: 0 }
+    val spare = with(density) {
+        val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (options.size - 1).coerceAtLeast(0)
+        ((width.toDp() - gaps) / options.size.coerceAtLeast(1)) - longest.toDp()
+    }
+    val tight = width > 0 && spare < ButtonIconRoom + RoomyPadding * 2
+    val padding = if (!tight) null else PaddingValues(horizontal = (spare / 2).coerceIn(TightPadding, RoomyPadding))
+    val fitted = if (tight && spare < TightPadding * 2) TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp) else null
     // One choice out of these: a screen reader counts them ("2 of 4") and knows picking one unpicks the rest.
     Row(
         modifier.fillMaxWidth().onSizeChanged { width = it.width }.selectableGroup(),
@@ -351,7 +363,7 @@ fun <T> ConnectedChoice(
                     leading(option)
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(label(option), maxLines = 1, softWrap = false, autoSize = fitted)
+                Text(words[index], maxLines = 1, softWrap = false, autoSize = fitted)
             }
             val onCheckedChange = { _: Boolean ->
                 if (!checked) {
@@ -365,8 +377,8 @@ fun <T> ConnectedChoice(
                 options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
             }
-            if (tight) {
-                ToggleButton(checked, onCheckedChange, button, shapes = shapes, contentPadding = TightPadding, content = content)
+            if (padding != null) {
+                ToggleButton(checked, onCheckedChange, button, shapes = shapes, contentPadding = padding, content = content)
             } else {
                 ToggleButton(checked, onCheckedChange, button, shapes = shapes, content = content)
             }
@@ -374,9 +386,10 @@ fun <T> ConnectedChoice(
     }
 }
 
-/** A button of a [ConnectedChoice] narrower than this, per unit of font scale, has room for its word and nothing else. */
-private val TIGHT_BELOW = 76.dp
-private val TightPadding = PaddingValues(horizontal = 6.dp)
+/** What a tick or a swatch takes beside the word, with the space between them; and the padding a button has with room to spare, and at the least. */
+private val ButtonIconRoom = 26.dp
+private val RoomyPadding = 16.dp
+private val TightPadding = 5.dp
 
 @Composable
 fun ColorSwatch(color: Color) {

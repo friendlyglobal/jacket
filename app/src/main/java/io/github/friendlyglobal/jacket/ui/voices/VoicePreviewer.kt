@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.widget.Toast
 import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -60,7 +61,8 @@ class VoicePreviewer(context: Context, private val scope: CoroutineScope) {
         stop()
         val pack = voices.pack(ref.pack) ?: return
         val spoken = voices.languageFor(pack, language)
-        val text = pack.samples[spoken] ?: pack.samples["en"] ?: return
+        // (A cloud voice has no sentences of its own to try: it says one of the others'.)
+        val text = pack.samples[spoken] ?: voices.packs.firstNotNullOfOrNull { it.samples[spoken] } ?: pack.samples["en"] ?: return
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
         playing = key
         job = scope.launch {
@@ -74,7 +76,11 @@ class VoicePreviewer(context: Context, private val scope: CoroutineScope) {
             opened.listener = object : NaturalSpeech.Listener {
                 override fun onRange(id: Any, range: IntRange) {}
                 override fun onDone(id: Any) = stop()
-                override fun onError(id: Any) = stop()
+                override fun onError(id: Any) {
+                    stop()
+                    // Why the cloud voice said nothing is worth telling: it is mostly something to put right.
+                    if (pack.inCloud) voices.cloud.state.value.problem?.let { Toast.makeText(app, it.said(app), Toast.LENGTH_LONG).show() }
+                }
             }
             opened.speak(key, text, spoken)
         }

@@ -39,7 +39,7 @@ NELLA TUA LINGUA
 Italiano, inglese, spagnolo, portoghese brasiliano, francese, tedesco, olandese, polacco, russo, ucraino, turco, arabo, hindi, indonesiano, giapponese, coreano, e cinese semplificato e tradizionale.
 
 PRIVACY
-• Online per una cosa sola: scaricare una voce da GitHub, una volta, se sei d'accordo. Non viene caricato nulla e i tuoi libri non possono accedere alla rete.
+• Internet solo per la voce e solo se lo chiedi: scaricarne una da GitHub, o usare le voci cloud di Google con la tua chiave, che inviano a Google ogni frase letta. I libri non usano la rete.
 • Niente account, niente pubblicità, niente analisi, niente tracciamento.
 • Backup in un file a tua scelta: elenco dei libri, posizioni, segnalibri, evidenziazioni e impostazioni (non i file dei libri).
 • Gratuito e open source con Apache License 2.0: https://github.com/friendlyglobal/jacket

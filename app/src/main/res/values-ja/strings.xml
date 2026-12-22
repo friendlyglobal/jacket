@@ -63,8 +63,6 @@
     <string name="library_add_books">本を追加</string>
     <string name="library_all_finished">ここにある本はすべて読み終えました。新しい本を追加しましょう！</string>
     <string name="library_no_match">「%1$s」に一致する本はありません</string>
-    <string name="library_start_reading">読みはじめる</string>
-    <string name="library_continue_reading">続きを読む</string>
     <string name="library_on_your_cover">カバー画面に表示中</string>
     <string name="library_title">ライブラリ</string>
     <string name="library_title_finished">読了</string>
@@ -75,7 +73,9 @@
     <string name="library_shelf_finished_count">読了 · %1$d</string>
     <string name="library_search_placeholder">タイトルや著者で検索</string>
     <string name="library_clear_search">検索をクリア</string>
+    <string name="library_sort">本を並べ替え</string>
     <string name="library_more_options">その他のオプション</string>
+    <string name="pane_resize">ペインのサイズを変更</string>
     <string name="library_add_file_again">ファイルを再度追加</string>
     <string name="library_finished_badge">読了</string>
     <string name="library_new_badge">NEW</string>
@@ -95,7 +95,7 @@
     <string name="library_empty_message">EPUB、PDF、FB2、CBZ コミック、テキスト ファイルを追加してください。Jacket は非公開のコピーを保存し、読書中は表紙を外側の画面またはカバー画面のウィジェットに表示します。</string>
     <string name="onboarding_next">次へ</string>
     <string name="onboarding_skip">スキップ</string>
-    <string name="onboarding_private">本はこのスマートフォンの中だけに保存されます。Jacket にアカウントは不要で、インターネットに接続するのは、頼まれて音声をダウンロードするときだけです。</string>
+    <string name="onboarding_private">本はこのスマートフォンの中だけに保存されます。Jacket にアカウントは不要で、インターネットに接続するのは、頼まれて音声を使うときだけです。</string>
 
     <string name="settings_title">設定</string>
     <string name="settings_subtitle">プロフィール、カバー画面、読書</string>

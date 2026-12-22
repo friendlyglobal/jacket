@@ -64,8 +64,6 @@
     <string name="library_add_books">Bücher hinzufügen</string>
     <string name="library_all_finished">Hier ist alles ausgelesen. Füge ein neues Buch hinzu!</string>
     <string name="library_no_match">Keine Bücher zu „%1$s“</string>
-    <string name="library_start_reading">LOSLESEN</string>
-    <string name="library_continue_reading">WEITERLESEN</string>
     <string name="library_on_your_cover">Außen sichtbar</string>
     <string name="library_title">Bibliothek</string>
     <string name="library_title_finished">Ausgelesen</string>
@@ -77,7 +75,9 @@
     <string name="library_shelf_finished_count">Ausgelesen · %1$d</string>
     <string name="library_search_placeholder">Titel und Autoren suchen</string>
     <string name="library_clear_search">Suche löschen</string>
+    <string name="library_sort">Bücher sortieren</string>
     <string name="library_more_options">Weitere Optionen</string>
+    <string name="pane_resize">Bereiche anpassen</string>
     <string name="library_add_file_again">Datei erneut hinzufügen</string>
     <string name="library_finished_badge">Ausgelesen</string>
     <string name="library_new_badge">Neu</string>
@@ -97,7 +97,7 @@
     <string name="library_empty_message">Füge eine EPUB-, PDF-, FB2-, CBZ-Comic- oder Textdatei hinzu. Jacket legt eine private Kopie an und zeigt beim Lesen das Cover auf dem Außendisplay oder in einem Cover-Display-Widget.</string>
     <string name="onboarding_next">Weiter</string>
     <string name="onboarding_skip">Überspringen</string>
-    <string name="onboarding_private">Deine Bücher bleiben auf diesem Smartphone. Jacket braucht kein Konto und geht nur online, um auf deinen Wunsch eine Stimme herunterzuladen.</string>
+    <string name="onboarding_private">Deine Bücher bleiben auf diesem Smartphone. Jacket braucht kein Konto und geht nur für eine Stimme online, wenn du es möchtest.</string>
 
     <string name="settings_title">Einstellungen</string>
     <string name="settings_subtitle">Profil, Cover-Display und Lesen</string>

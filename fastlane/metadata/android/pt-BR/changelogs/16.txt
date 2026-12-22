@@ -1,0 +1,6 @@
+Jacket 1.7
+• Uma nova voz brasileira para o português, e todas as vozes naturais pausam como quem lê
+• Para dobráveis abertos: uma nova biblioteca nas duas metades da tela, e texto, sumário e vozes abrem ao lado da página
+• Sua sequência e sua semana no topo da biblioteca, e o livro atual sempre à mão numa barra embaixo
+• Carregando, o celular prepara as próximas horas de leitura em voz alta
+• Opcional: vozes na nuvem do Google, com a sua chave. Desligado até você pôr uma

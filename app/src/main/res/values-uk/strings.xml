@@ -68,8 +68,6 @@
     <string name="library_add_books">Додати книги</string>
     <string name="library_all_finished">Тут усе прочитано. Додайте ще одну книгу!</string>
     <string name="library_no_match">Немає книг за запитом «%1$s»</string>
-    <string name="library_start_reading">ПОЧАТИ ЧИТАТИ</string>
-    <string name="library_continue_reading">ЧИТАТИ ДАЛІ</string>
     <string name="library_on_your_cover">Видно ззовні</string>
     <string name="library_title">Бібліотека</string>
     <string name="library_title_finished">Прочитані</string>
@@ -83,7 +81,9 @@
     <string name="library_shelf_finished_count">Прочитано · %1$d</string>
     <string name="library_search_placeholder">Пошук за назвою й автором</string>
     <string name="library_clear_search">Очистити пошук</string>
+    <string name="library_sort">Сортувати книжки</string>
     <string name="library_more_options">Інші параметри</string>
+    <string name="pane_resize">Змінити розмір панелей</string>
     <string name="library_add_file_again">Додати файл знову</string>
     <string name="library_finished_badge">Прочитано</string>
     <string name="library_new_badge">Нова</string>
@@ -103,7 +103,7 @@
     <string name="library_empty_message">Додайте файл EPUB, PDF, FB2, комікс CBZ або текстовий файл. Jacket зберігає приватну копію і, поки ви читаєте, показує обкладинку на зовнішньому екрані або у віджеті зовнішнього екрана.</string>
     <string name="onboarding_next">Далі</string>
     <string name="onboarding_skip">Пропустити</string>
-    <string name="onboarding_private">Ваші книжки залишаються на цьому телефоні. Jacket не потребує облікового запису й виходить в інтернет, лише щоб на ваше прохання завантажити голос.</string>
+    <string name="onboarding_private">Ваші книжки залишаються на цьому телефоні. Jacket не потребує облікового запису й виходить в інтернет лише по голос, на ваше прохання.</string>
 
     <string name="settings_title">Налаштування</string>
     <string name="settings_subtitle">Профіль, зовнішній екран і читання</string>

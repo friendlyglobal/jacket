@@ -15,8 +15,9 @@ import java.util.Locale
 import javax.net.ssl.HttpsURLConnection
 
 /**
- * The only code in Jacket that uses the internet. A test (NetworkUseTest) fails the build if any
- * other source file opens a connection, so this file is the whole of what to read to know what
+ * With [CloudSpeech], which only runs for a listener who has given a key of their own, the only
+ * code in Jacket that uses the internet. A test (NetworkUseTest) fails the build if any other
+ * source file opens a connection, so these two files are the whole of what to read to know what
  * Jacket does online.
  *
  * It downloads a natural voice's files, after the listener has said yes, from the GitHub release

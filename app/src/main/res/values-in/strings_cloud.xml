@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">Suara cloud</string>
+    <string name="cloud_voice_description">Suara dari Google, dengan kunci milik Anda. Perlu internet.</string>
+    <string name="cloud_voice_tag">Cloud, dari Google</string>
+    <string name="cloud_voice_female">Perempuan</string>
+    <string name="cloud_voice_male">Laki-laki</string>
+    <string name="cloud_setup_body">Suara Google yang paling alami dapat membacakan buku Anda, dengan kunci Google Cloud yang Anda buat di akun Anda sendiri.</string>
+    <string name="cloud_setup_sends">Setiap kalimat yang dibacakan dikirim ke Google melalui internet, dengan kunci Anda. Tidak ada hal lain yang dikirim, dan tidak ada pihak lain yang menerimanya. Suara di ponsel Anda tetap sama privatnya.</string>
+    <string name="cloud_setup_cost">Google memberi %1$s karakter gratis setiap bulan, sekitar dua novel, dan menagih selebihnya ke akun Anda. Jacket berhenti di situ, kecuali Anda memilih lain.</string>
+    <string name="cloud_setup_how">Di Google Cloud, aktifkan Text-to-Speech API dan buat kunci API. Lalu tempelkan di sini.</string>
+    <string name="cloud_open_google">Buka Google Cloud</string>
+    <string name="cloud_key">Kunci API</string>
+    <string name="cloud_key_stays">Disimpan terenkripsi di ponsel ini, dan tidak ada di cadangan mana pun.</string>
+    <string name="cloud_use_key">Gunakan kunci ini</string>
+    <string name="cloud_checking">Memeriksa kunci…</string>
+    <string name="cloud_key_ending">Kunci berakhiran %1$s</string>
+    <string name="cloud_used">%1$s dari %2$s karakter gratis terpakai bulan ini, menurut hitungan ponsel ini</string>
+    <string name="cloud_stop_at_free">Berhenti di batas gratis</string>
+    <string name="cloud_stop_description">Saat habis, suara di ponsel Anda melanjutkan.</string>
+    <string name="cloud_remove_key">Hapus kunci</string>
+    <string name="cloud_not_in_language">Suara Google tidak menguasai bahasa %1$s.</string>
+    <string name="cloud_private">Suara cloud adalah pengecualian: selama membacakan, setiap kalimat dikirim ke Google dengan kunci Anda.</string>
+    <string name="cloud_problem_unreachable">Tidak dapat menghubungi Google. Periksa koneksi Anda.</string>
+    <string name="cloud_problem_key">Google tidak mengenali kunci ini. Pastikan seluruhnya sudah disalin.</string>
+    <string name="cloud_problem_not_allowed">Kunci ini tidak dapat menggunakan Text-to-Speech API. Aktifkan di Google Cloud dan izinkan kunci ini memakainya.</string>
+    <string name="cloud_problem_quota">Menurut Google, kunci ini sedang mencapai batasnya. Coba lagi nanti.</string>
+    <string name="cloud_problem_refused">Google tidak dapat mengucapkan ini. Coba suara lain.</string>
+    <string name="cloud_problem_limit">Karakter gratis bulan ini sudah habis. Suara di ponsel Anda membacakan sampai bulan depan.</string>
+    <string name="cloud_reads_on">Suara cloud tidak dapat dijangkau. %1$s melanjutkan.</string>
+    <string name="prepare_title">Siapkan saat mengisi daya</string>
+    <string name="prepare_description">Saat ponsel diisi daya, suara menyiapkan beberapa jam berikutnya dari buku yang sedang Anda dengarkan. Suaranya paling bagus, dan mendengarkan lebih hemat baterai.</string>
+    <string name="prepare_size">%1$s siap di ponsel ini</string>
+</resources>

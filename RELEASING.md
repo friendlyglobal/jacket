@@ -78,11 +78,12 @@ keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | g
 
 The two SHA-256 fingerprints must match. Also check the permissions:
 `aapt2 dump permissions app/build/outputs/apk/release/app-release.apk`
-(`aapt2` is in `$ANDROID_HOME/build-tools/<version>/`). `INTERNET` is there for one use only:
-downloading a natural voice. Only `voice/VoiceDownload.kt` may use it: `NetworkUseTest` fails the
-build if any other source file opens a connection, and `reader/OfflinePages.kt` keeps books'
-pages off the network. Read any change to those three files, and any new network permission,
-with care before a release.
+(`aapt2` is in `$ANDROID_HOME/build-tools/<version>/`). `INTERNET` is there for two uses only:
+downloading a natural voice (`voice/VoiceDownload.kt`), and Google's cloud voices for a listener
+who adds a key of their own (`voice/CloudSpeech.kt`). `NetworkUseTest` fails the build if any
+other source file opens a connection, and `reader/OfflinePages.kt` keeps books' pages off the
+network. Read any change to those four files, and any new network permission, with care before a
+release.
 
 Signatures and existing installs:
 
@@ -203,9 +204,21 @@ On any device:
 - [ ] Listening started from headphones, the notification or a car never asks anything: a voice
       already on the phone reads, or the phone's own.
 - [ ] A book in a language the natural voices don't speak (Chinese) is read by the phone's voice.
-- [ ] A Portuguese book on a phone set to Portuguese (Brazil) starts on the Brazilian voice, and
-      one in the old spelling (a free edition of *Dom Casmurro*) is read naturally: "elle" as
-      "ele", "titulo" as "título". Set to Portuguese (Portugal), it starts on a Portugal voice.
+- [ ] A Portuguese book on a phone set to Portuguese (Brazil) starts on Sofia, and with Caio one
+      in the old spelling (a free edition of *Dom Casmurro*) is read naturally: "elle" as "ele",
+      "titulo" as "título".
+- [ ] Prepared speech: listen for a minute, stop, and plug the phone in. After a few minutes
+      `adb logcat -s JacketVoice` says "Prepared: ... min of speech ready ahead"; unplugged,
+      Listen reads it with next to no processor time. Turning *Get ready while charging* off
+      deletes it. (`adb shell cmd jobscheduler run -f app.usefriendly.jacket 1248556033` doesn't
+      wait for the charger.)
+- [ ] The cloud voice, with a Google Cloud key of your own (what is read counts against its free
+      characters): a wrong key is refused in plain words; a right one lists the voices; a book is
+      read; in flight mode, a voice on the phone reads on from the same sentence; *Remove the key*
+      goes back to a voice on the phone.
+- [ ] An open foldable: the library has the whole width, with no cover, tile or bar across
+      the crease; opened and shut, it keeps its place. Settings and the reader's sheets part at the
+      crease; the handle drags and settles back on it; half-open, the panes stay on either side.
 - [ ] The welcome, on a foldable and on an ordinary phone, and "Try a sample book" on its last page.
 - [ ] Lock-screen controls: play, pause, skip.
 - [ ] Headphone button play/pause; unplugging wired or disconnecting Bluetooth headphones pauses.

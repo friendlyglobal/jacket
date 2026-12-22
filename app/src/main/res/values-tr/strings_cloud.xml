@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">Bulut sesi</string>
+    <string name="cloud_voice_description">Google\'ın sesleri, kendi anahtarınızla. İnternet gerekir.</string>
+    <string name="cloud_voice_tag">Bulut, Google\'dan</string>
+    <string name="cloud_voice_female">Kadın</string>
+    <string name="cloud_voice_male">Erkek</string>
+    <string name="cloud_setup_body">Google\'ın en doğal sesleri, kendi hesabınızda oluşturduğunuz bir Google Cloud anahtarıyla kitaplarınızı okuyabilir.</string>
+    <string name="cloud_setup_sends">Okunan her cümle, anahtarınızla birlikte internet üzerinden Google\'a gönderilir. Başka hiçbir şey gönderilmez ve başka kimse almaz. Telefonunuzdaki sesler her zamanki kadar özel kalır.</string>
+    <string name="cloud_setup_cost">Google her ay %1$s karakteri ücretsiz verir, bu yaklaşık iki roman eder; fazlasını hesabınızdan tahsil eder. Siz aksini söylemedikçe Jacket orada durur.</string>
+    <string name="cloud_setup_how">Google Cloud\'da Text-to-Speech API\'yi açın ve bir API anahtarı oluşturun. Sonra buraya yapıştırın.</string>
+    <string name="cloud_open_google">Google Cloud\'u aç</string>
+    <string name="cloud_key">API anahtarı</string>
+    <string name="cloud_key_stays">Bu telefonda şifreli saklanır, hiçbir yedekte yer almaz.</string>
+    <string name="cloud_use_key">Bu anahtarı kullan</string>
+    <string name="cloud_checking">Anahtar denetleniyor…</string>
+    <string name="cloud_key_ending">%1$s ile biten anahtar</string>
+    <string name="cloud_used">Bu ay %2$s ücretsiz karakterin %1$s kadarı kullanıldı (bu telefondaki sayıma göre)</string>
+    <string name="cloud_stop_at_free">Ücretsiz sınırda dur</string>
+    <string name="cloud_stop_description">Bittiğinde telefonunuzdaki bir ses okumayı sürdürür.</string>
+    <string name="cloud_remove_key">Anahtarı kaldır</string>
+    <string name="cloud_not_in_language">Google\'ın sesleri bu dili konuşmuyor: %1$s.</string>
+    <string name="cloud_private">Bulut sesi bunun istisnasıdır: okurken her cümle, anahtarınızla Google\'a gönderilir.</string>
+    <string name="cloud_problem_unreachable">Google\'a ulaşılamadı. Bağlantınızı kontrol edin.</string>
+    <string name="cloud_problem_key">Google bu anahtarı tanımıyor. Tamamını kopyaladığınızdan emin olun.</string>
+    <string name="cloud_problem_not_allowed">Bu anahtar Text-to-Speech API\'yi kullanamıyor. API\'yi Google Cloud\'da açın ve anahtarın onu kullanmasına izin verin.</string>
+    <string name="cloud_problem_quota">Google, bu anahtarın şimdilik sınırına ulaştığını söylüyor. Daha sonra tekrar deneyin.</string>
+    <string name="cloud_problem_refused">Google bunu söyleyemedi. Başka bir ses deneyin.</string>
+    <string name="cloud_problem_limit">Bu ayın ücretsiz karakterleri bitti. Gelecek aya kadar telefonunuzdaki bir ses okur.</string>
+    <string name="cloud_reads_on">Bulut sesine ulaşılamıyor. Okumayı %1$s sürdürüyor.</string>
+    <string name="prepare_title">Şarj olurken hazırla</string>
+    <string name="prepare_description">Telefonunuz şarj olurken ses, dinlediğiniz kitabın sonraki saatlerini hazırlar. Böylece en iyi hâliyle duyulur ve dinlemek daha az pil harcar.</string>
+    <string name="prepare_size">Bu telefonda %1$s hazır</string>
+</resources>

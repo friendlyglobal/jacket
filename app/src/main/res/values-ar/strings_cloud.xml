@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">صوت سحابي</string>
+    <string name="cloud_voice_description">أصوات Google بمفتاح خاص بك. يحتاج إلى الإنترنت.</string>
+    <string name="cloud_voice_tag">سحابي، من Google</string>
+    <string name="cloud_voice_female">أنثوي</string>
+    <string name="cloud_voice_male">ذكوري</string>
+    <string name="cloud_setup_body">يمكن لأكثر أصوات Google طبيعيةً أن تقرأ كتبك، بمفتاح Google Cloud تنشئه في حسابك الخاص.</string>
+    <string name="cloud_setup_sends">تُرسَل كل جملة يقرؤها إلى Google عبر الإنترنت مع مفتاحك. لا يُرسَل أي شيء آخر، ولا تصل إلى أي جهة أخرى. وتبقى الأصوات الموجودة على هاتفك خاصة كما كانت.</string>
+    <string name="cloud_setup_cost">تمنحك Google ‏%1$s حرف مجانًا كل شهر، أي نحو روايتين، وتحاسب حسابك على ما زاد. يتوقف Jacket عند هذا الحد ما لم تختر غير ذلك.</string>
+    <string name="cloud_setup_how">في Google Cloud، فعِّل Text-to-Speech API وأنشئ مفتاح API، ثم الصقه هنا.</string>
+    <string name="cloud_open_google">فتح Google Cloud</string>
+    <string name="cloud_key">مفتاح API</string>
+    <string name="cloud_key_stays">يُحفَظ مشفّرًا على هذا الهاتف، ولا يدخل في أي نسخة احتياطية.</string>
+    <string name="cloud_use_key">استخدام هذا المفتاح</string>
+    <string name="cloud_checking">جارٍ التحقق من المفتاح…</string>
+    <string name="cloud_key_ending">مفتاح ينتهي بـ %1$s</string>
+    <string name="cloud_used">استُخدم %1$s من %2$s حرف مجاني هذا الشهر، حسب عدّ هذا الهاتف</string>
+    <string name="cloud_stop_at_free">التوقف عند الحد المجاني</string>
+    <string name="cloud_stop_description">عند نفادها، يواصل القراءة صوت على هاتفك.</string>
+    <string name="cloud_remove_key">إزالة المفتاح</string>
+    <string name="cloud_not_in_language">أصوات Google لا تتحدث هذه اللغة: %1$s.</string>
+    <string name="cloud_private">الصوت السحابي هو الاستثناء: أثناء قراءته تُرسَل كل جملة إلى Google مع مفتاحك.</string>
+    <string name="cloud_problem_unreachable">تعذّر الوصول إلى Google. تحقّق من اتصالك.</string>
+    <string name="cloud_problem_key">لا تتعرّف Google على هذا المفتاح. تأكد من نسخه كاملًا.</string>
+    <string name="cloud_problem_not_allowed">لا يمكن لهذا المفتاح استخدام Text-to-Speech API. فعِّلها في Google Cloud واسمح للمفتاح باستخدامها.</string>
+    <string name="cloud_problem_quota">تقول Google إن هذا المفتاح بلغ حدّه حاليًا. أعد المحاولة لاحقًا.</string>
+    <string name="cloud_problem_refused">تعذّر على Google نطق هذا. جرّب صوتًا آخر.</string>
+    <string name="cloud_problem_limit">نفدت الأحرف المجانية لهذا الشهر. يقرأ صوت على هاتفك حتى الشهر القادم.</string>
+    <string name="cloud_reads_on">تعذّر الوصول إلى الصوت السحابي. يواصل القراءة: %1$s.</string>
+    <string name="prepare_title">التحضير أثناء الشحن</string>
+    <string name="prepare_description">أثناء شحن هاتفك، يحضّر الصوت الساعات التالية من الكتاب الذي تستمع إليه. فيُسمع بأفضل جودة، ويستهلك الاستماع بطارية أقل.</string>
+    <string name="prepare_size">%1$s جاهزة على هذا الهاتف</string>
+</resources>

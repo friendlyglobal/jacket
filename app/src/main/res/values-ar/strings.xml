@@ -73,8 +73,6 @@
     <string name="library_add_books">إضافة كتب</string>
     <string name="library_all_finished">انتهيت من كل الكتب هنا. أضف كتابًا آخر!</string>
     <string name="library_no_match">لا توجد كتب تطابق «%1$s»</string>
-    <string name="library_start_reading">ابدأ القراءة</string>
-    <string name="library_continue_reading">تابع القراءة</string>
     <string name="library_on_your_cover">على شاشة الغطاء</string>
     <string name="library_title">المكتبة</string>
     <string name="library_title_finished">المكتملة</string>
@@ -90,7 +88,9 @@
     <string name="library_shelf_finished_count">المكتملة (%1$d)</string>
     <string name="library_search_placeholder">ابحث في العناوين والمؤلفين</string>
     <string name="library_clear_search">محو البحث</string>
+    <string name="library_sort">ترتيب الكتب</string>
     <string name="library_more_options">خيارات إضافية</string>
+    <string name="pane_resize">تغيير حجم الأجزاء</string>
     <string name="library_add_file_again">إضافة الملف مجددًا</string>
     <string name="library_finished_badge">مكتمل</string>
     <string name="library_new_badge">جديد</string>
@@ -110,7 +110,7 @@
     <string name="library_empty_message">أضف ملف EPUB أو PDF أو FB2 أو قصة مصوّرة CBZ أو ملفًا نصيًا. يحتفظ تطبيق Jacket بنسخة خاصة، ويعرض غلافها على الشاشة الخارجية أو في أداة شاشة الغطاء أثناء قراءتك.</string>
     <string name="onboarding_next">التالي</string>
     <string name="onboarding_skip">تخطٍّ</string>
-    <string name="onboarding_private">كتبك تبقى على هذا الهاتف. لا يحتاج Jacket إلى حساب، ولا يتصل بالإنترنت إلا لتنزيل صوت عندما تطلب ذلك.</string>
+    <string name="onboarding_private">كتبك تبقى على هذا الهاتف. لا يحتاج Jacket إلى حساب، ولا يتصل بالإنترنت إلا من أجل صوت عندما تطلب ذلك.</string>
 
     <string name="settings_title">الإعدادات</string>
     <string name="settings_subtitle">الملف الشخصي وشاشة الغطاء والقراءة</string>

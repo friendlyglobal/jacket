@@ -1,5 +1,6 @@
 package io.github.friendlyglobal.jacket.ui.home
 
+import io.github.friendlyglobal.jacket.ui.AdaptiveSheet
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -38,11 +39,9 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -93,6 +92,9 @@ internal object LibraryIcons {
     val More = icon("M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z")
     val Image = icon("M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z")
     val Palette = icon("M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z")
+
+    val Sort = icon("M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z")
+    val Flame = icon("M19.48,12.35c-1.57-4.08-7.16-4.3-5.81-10.23c0.1-0.44-0.37-0.78-0.75-0.55C9.29,3.71,6.68,8,8.87,13.62c0.18,0.46-0.36,0.89-0.75,0.59c-1.81-1.37-2-3.34-1.84-4.75c0.06-0.52-0.62-0.77-0.91-0.34C4.69,10.16,4,11.84,4,14.37c0.38,5.6,5.11,7.32,6.81,7.54c2.43,0.31,5.06-0.14,6.95-1.87C19.84,18.11,20.6,15.03,19.48,12.35zM10.2,17.38c1.44-0.35,2.18-1.39,2.38-2.31c0.33-1.43-0.96-2.83-0.09-5.09c0.33,1.87,3.27,3.04,3.27,5.08C15.84,17.59,13.1,19.76,10.2,17.38z")
 
     private fun icon(path: String): ImageVector =
         ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
@@ -254,12 +256,18 @@ internal fun ListeningBadge(playing: Boolean, modifier: Modifier = Modifier, siz
 }
 
 /**
- * The library's collections as chips: All, each collection, and a new one. Tapping the chosen
- * collection again offers to rename or delete it.
+ * What the library is showing, as one row of chips: the books being read and those finished (All,
+ * while none is), each collection, and a new one. Tapping the chosen collection again offers to
+ * rename or delete it.
  */
 @Composable
-internal fun CollectionChips(
-    collections: List<BookCollection>,
+internal fun ShelfChips(
+    /** How many books are finished: with none, there is one shelf, All. */
+    finishedCount: Int,
+    onFinishedShelf: Boolean,
+    onShelf: (Boolean) -> Unit,
+    /** Null while the library can't be organized, or has nothing to sort yet. */
+    collections: List<BookCollection>?,
     selected: String?,
     haptics: Haptics,
     onSelect: (String?) -> Unit,
@@ -268,12 +276,25 @@ internal fun CollectionChips(
     onDelete: (BookCollection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val shelf = { finished: Boolean ->
+        haptics.tick()
+        if (selected != null) onSelect(null)
+        if (finished != onFinishedShelf) onShelf(finished)
+    }
     Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
-            selected = selected == null,
-            onClick = { haptics.tick(); onSelect(null) },
-            label = { Text(stringResource(R.string.library_collection_all)) },
+            selected = selected == null && !onFinishedShelf,
+            onClick = { shelf(false) },
+            label = { Text(stringResource(if (finishedCount > 0) R.string.library_shelf_reading else R.string.library_collection_all)) },
         )
+        if (finishedCount > 0) {
+            FilterChip(
+                selected = selected == null && onFinishedShelf,
+                onClick = { shelf(true) },
+                label = { Text(stringResource(R.string.library_shelf_finished_count, finishedCount)) },
+            )
+        }
+        if (collections == null) return@Row
         collections.forEach { collection ->
             val chosen = collection.id == selected
             var menu by remember { mutableStateOf(false) }
@@ -318,7 +339,7 @@ internal fun CollectionsSheet(
     onDismiss: () -> Unit,
 ) {
     var naming by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AdaptiveSheet(onGone = onDismiss, fullHeight = true) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
             Text(
                 stringResource(R.string.library_collections_title), style = MaterialTheme.typography.titleLarge,

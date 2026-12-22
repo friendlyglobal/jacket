@@ -66,8 +66,6 @@
     <string name="library_add_books">Adicionar livros</string>
     <string name="library_all_finished">Você terminou tudo por aqui. Adicione outro livro!</string>
     <string name="library_no_match">Nenhum livro corresponde a “%1$s”</string>
-    <string name="library_start_reading">COMEÇAR A LER</string>
-    <string name="library_continue_reading">CONTINUAR LENDO</string>
     <string name="library_on_your_cover">Na capa</string>
     <string name="library_title">Biblioteca</string>
     <string name="library_title_finished">Concluídos</string>
@@ -80,7 +78,9 @@
     <string name="library_shelf_finished_count">Concluídos · %1$d</string>
     <string name="library_search_placeholder">Pesquisar títulos e autores</string>
     <string name="library_clear_search">Limpar pesquisa</string>
+    <string name="library_sort">Ordenar livros</string>
     <string name="library_more_options">Mais opções</string>
+    <string name="pane_resize">Redimensionar os painéis</string>
     <string name="library_add_file_again">Adicione o arquivo de novo</string>
     <string name="library_finished_badge">Concluído</string>
     <string name="library_new_badge">Novo</string>
@@ -100,7 +100,7 @@
     <string name="library_empty_message">Adicione um EPUB, PDF, FB2, quadrinho CBZ ou arquivo de texto. O Jacket guarda uma cópia privada e mostra a capa na sua tela externa, ou em um widget, enquanto você lê.</string>
     <string name="onboarding_next">Avançar</string>
     <string name="onboarding_skip">Pular</string>
-    <string name="onboarding_private">Seus livros ficam neste celular. O Jacket não tem conta e só se conecta à internet para baixar uma voz, quando você pede.</string>
+    <string name="onboarding_private">Seus livros ficam neste celular. O Jacket não tem conta e só se conecta à internet por uma voz, quando você pede.</string>
 
     <string name="settings_title">Configurações</string>
     <string name="settings_subtitle">Perfil, tela externa e leitura</string>

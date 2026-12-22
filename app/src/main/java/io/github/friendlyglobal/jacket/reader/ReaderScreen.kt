@@ -1,5 +1,6 @@
 package io.github.friendlyglobal.jacket.reader
 
+import io.github.friendlyglobal.jacket.ui.AdaptiveSheet
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewTreeObserver
@@ -45,7 +46,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
@@ -63,7 +63,6 @@ import io.github.friendlyglobal.jacket.ui.rememberTabletopFold
 import kotlin.math.ceil
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -92,10 +91,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -1111,15 +1106,9 @@ fun ReaderScreen(
         )
     }
 
-    // A sheet comes up on the right-hand page too, not across the fold.
-    val sheetPage = if (spine != null && onePage != null) {
-        with(density) { SheetPage(width = onePage, offset = ((spine.right + windowWidth) / 2f - windowWidth / 2f).toDp()) }
-    } else {
-        null
-    }
-    CompositionLocalProvider(LocalSheetPage provides sheetPage) {
+    // Beside the page where there is room, from the fold on a phone that has one down its middle: the page stays in view.
     when (sheet) {
-        Sheet.CONTENTS -> ReaderSheet(onGone = { sheet = Sheet.NONE }) { leave ->
+        Sheet.CONTENTS -> AdaptiveSheet(onGone = { sheet = Sheet.NONE }) { leave ->
             NotesSheet(
                 nav = nav,
                 annotations = annotations,
@@ -1142,7 +1131,7 @@ fun ReaderScreen(
                 highlightsNote = nav.noHighlights?.listed,
             )
         }
-        Sheet.SEARCH -> ReaderSheet(onGone = { sheet = Sheet.NONE }, fullHeight = true) { leave ->
+        Sheet.SEARCH -> AdaptiveSheet(onGone = { sheet = Sheet.NONE }, fullHeight = true) { leave ->
             nav.search?.let { search ->
                 SearchPanel(search, haptics) { hit ->
                     stepAside()
@@ -1150,7 +1139,7 @@ fun ReaderScreen(
                 }
             }
         }
-        Sheet.TEXT -> ReaderSheet(onGone = { sheet = Sheet.NONE }) {
+        Sheet.TEXT -> AdaptiveSheet(onGone = { sheet = Sheet.NONE }) {
             ReadingControls(
                 settings, onSettings,
                 Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
@@ -1162,7 +1151,7 @@ fun ReaderScreen(
                 onRightToLeft = { library.setRightToLeft(book.id, it) },
             )
         }
-        Sheet.VOICE -> ReaderSheet(onGone = { sheet = Sheet.NONE }) { leave ->
+        Sheet.VOICE -> AdaptiveSheet(onGone = { sheet = Sheet.NONE }) { leave ->
             VoicePicker(
                 language = readIn,
                 settings = settings,
@@ -1173,7 +1162,7 @@ fun ReaderScreen(
                 onWords = { leave { sheet = Sheet.WORDS } },
             )
         }
-        Sheet.WORDS -> ReaderSheet(onGone = { sheet = Sheet.NONE }) {
+        Sheet.WORDS -> AdaptiveSheet(onGone = { sheet = Sheet.NONE }) {
             val everyBook = stringResource(R.string.say_scope_all)
             SayItList(
                 sayings = sayings,
@@ -1215,7 +1204,7 @@ fun ReaderScreen(
     }
 
     if (editing != null) {
-        ReaderSheet(onGone = { nav.editing = null }) { leave ->
+        AdaptiveSheet(onGone = { nav.editing = null }) { leave ->
             HighlightEditor(
                 annotation = editing,
                 haptics = haptics,
@@ -1229,7 +1218,7 @@ fun ReaderScreen(
 
     // A note's number tapped on the page: the note over the page, and the way to it in its place.
     nav.note?.let { shown ->
-        ReaderSheet(onGone = { nav.note = null }) { leave ->
+        AdaptiveSheet(onGone = { nav.note = null }) { leave ->
             NoteSheet(
                 shown.note, settings, haptics,
                 onGoTo = {
@@ -1238,7 +1227,6 @@ fun ReaderScreen(
                 },
             )
         }
-    }
     }
 }
 
@@ -1279,11 +1267,6 @@ private fun SpineShadow(spine: IntRect?, dark: Boolean) {
         )
     }
 }
-
-/** Where the reader's sheets come up while the phone is held half-open like a book: one page wide, and that far off the middle of the window. */
-private class SheetPage(val width: Dp, val offset: Dp)
-
-private val LocalSheetPage = compositionLocalOf<SheetPage?> { null }
 
 /** The unseen view that keeps the window's focus for the reader (see [FocusHolder]). */
 private class PageFocus {
@@ -1334,43 +1317,6 @@ private fun FocusHolder(focus: PageFocus) {
         onDispose { if (observer.isAlive) observer.removeOnTouchModeChangeListener(leavingTouch) }
     }
 }
-
-/**
- * One of the reader's bottom sheets. Choosing something in it calls `leave`: the sheet slides
- * away on its own spring, and only then is it dropped from the composition and the given
- * follow-up run. (Dropped at once, a sheet just vanishes from the middle of the screen.)
- */
-@Composable
-private fun ReaderSheet(
-    onGone: () -> Unit,
-    fullHeight: Boolean = false,
-    content: @Composable ColumnScope.(leave: (then: () -> Unit) -> Unit) -> Unit,
-) {
-    val state = rememberBottomSheetState(SheetValue.Hidden, if (fullHeight) FullHeightOnly else AnyHeight)
-    val scope = rememberCoroutineScope()
-    val gone by rememberUpdatedState(onGone)
-    val leave: (() -> Unit) -> Unit = { then ->
-        scope.launch {
-            try {
-                state.hide()
-            } finally {
-                gone()
-                then()
-            }
-        }
-    }
-    val onPage = LocalSheetPage.current
-    ModalBottomSheet(
-        onDismissRequest = onGone,
-        sheetState = state,
-        // Held half-open like a book, on the right-hand page: not across the fold.
-        modifier = if (onPage != null) Modifier.absoluteOffset(x = onPage.offset) else Modifier,
-        sheetMaxWidth = onPage?.width ?: BottomSheetDefaults.SheetMaxWidth,
-    ) { content(leave) }
-}
-
-private val AnyHeight = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded)
-private val FullHeightOnly = setOf(SheetValue.Hidden, SheetValue.Expanded)
 
 /**
  * The lower half of a phone standing half-open on a table: where you are, and two broad buttons

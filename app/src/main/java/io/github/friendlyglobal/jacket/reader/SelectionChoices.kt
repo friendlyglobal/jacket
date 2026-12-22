@@ -11,13 +11,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +48,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -78,8 +90,9 @@ internal sealed interface SelectionChoice {
 }
 
 /**
- * The menu over selected words: the five colours to highlight them in, Note, Copy, Share, "Say it
- * this way", "Read aloud from here", and the phone's own text actions (Translate, and the like).
+ * The menu over selected words, in two rows: the five colours to highlight them in; and Note,
+ * Copy, Share and Listen (from here), with the rest behind the last of them: "Say it this way",
+ * and the phone's own text actions (Translate, and the like).
  *
  * It is put by the words ([selection] is where they are, in the window): above them where there
  * is room, else below them and their handles ([handleRoom] is how far those hang under the last
@@ -90,6 +103,9 @@ internal sealed interface SelectionChoice {
 internal fun SelectionMenu(selection: IntRect, haptics: Haptics, handleRoom: Dp, choose: (SelectionChoice) -> Unit) {
     val context = LocalContext.current
     val processors = remember { textProcessors(context) }
+    var more by remember { mutableStateOf(false) }
+    // (On a Flip's cover screen or a foldable's outer one, as wide as leaves a margin either side.)
+    val menuWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }.minus(28.dp).coerceAtMost(348.dp)
     val density = LocalDensity.current
     val position = remember(selection, density, handleRoom) {
         with(density) { BySelection(selection, margin = 8.dp.roundToPx(), handle = handleRoom.roundToPx() + 6.dp.roundToPx()) }
@@ -105,49 +121,88 @@ internal fun SelectionMenu(selection: IntRect, haptics: Haptics, handleRoom: Dp,
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shadowElevation = 6.dp,
-                modifier = Modifier.padding(6.dp).widthIn(min = 200.dp, max = 320.dp).width(IntrinsicSize.Max),
+                modifier = Modifier.padding(6.dp).width(menuWidth),
             ) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 4.dp)) {
                     val highlight = stringResource(R.string.selection_highlight)
-                    Text(
-                        highlight, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-                    )
                     // Each colour highlights at once, in that colour: a dot with a name, and a full-size target around it.
-                    Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                         HighlightColor.entries.forEach { color ->
                             val name = stringResource(color.label)
                             Box(
                                 Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .clip(MaterialTheme.shapes.medium)
                                     .clickable(onClickLabel = highlight, role = Role.Button) { choose(SelectionChoice.Highlight(color)) }
                                     .semantics { contentDescription = name },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Box(
-                                    Modifier.size(30.dp).clip(CircleShape).background(Color(color.argb))
+                                    Modifier.size(28.dp).clip(CircleShape).background(Color(color.argb))
                                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
                                 )
                             }
                         }
                     }
-                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                    Choice(JacketIcons.Note, stringResource(R.string.selection_note)) { choose(SelectionChoice.Note) }
-                    Choice(JacketIcons.Copy, stringResource(android.R.string.copy)) {
-                        haptics.tick()
-                        choose(SelectionChoice.Copy)
+                    // What is done most, side by side, each under a colour: the menu is two rows, and the page stays in view around it.
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+                        Act(JacketIcons.Note, stringResource(R.string.selection_note)) { choose(SelectionChoice.Note) }
+                        Act(JacketIcons.Copy, stringResource(android.R.string.copy)) {
+                            haptics.tick()
+                            choose(SelectionChoice.Copy)
+                        }
+                        Act(JacketIcons.Share, stringResource(R.string.selection_share)) { choose(SelectionChoice.Share) }
+                        Act(JacketIcons.Headphones, stringResource(R.string.library_listen), said = stringResource(R.string.selection_read_from_here)) {
+                            choose(SelectionChoice.Listen)
+                        }
+                        Box(
+                            Modifier.weight(1f).height(56.dp).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button) {
+                                haptics.tick()
+                                more = !more
+                            },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(if (more) JacketIcons.Close else JacketIcons.More, stringResource(R.string.library_more_options), Modifier.size(20.dp)) }
                     }
-                    Choice(JacketIcons.Share, stringResource(R.string.selection_share)) { choose(SelectionChoice.Share) }
-                    Choice(JacketIcons.Voice, stringResource(R.string.say_title)) { choose(SelectionChoice.Say) }
-                    Choice(JacketIcons.Play, stringResource(R.string.selection_read_from_here)) { choose(SelectionChoice.Listen) }
-                    processors.forEach { processor ->
-                        val label = remember(processor) { processor.loadLabel(context.packageManager).toString() }
-                        Choice(null, label) { choose(SelectionChoice.Process(processor)) }
+                    // The rest: the word said the listener's way, and what the phone's other apps do with words.
+                    if (more) {
+                        HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                        Choice(JacketIcons.Voice, stringResource(R.string.say_title)) { choose(SelectionChoice.Say) }
+                        processors.forEach { processor ->
+                            val label = remember(processor) { processor.loadLabel(context.packageManager).toString() }
+                            Choice(null, label) { choose(SelectionChoice.Process(processor)) }
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** One of the menu's side-by-side actions: what it does, drawn, and in a word under it. */
+@Composable
+private fun RowScope.Act(icon: ImageVector, label: String, said: String = label, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .weight(1f)
+            .height(56.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = said
+                role = Role.Button
+                onClick { onClick(); true }
+            }
+            .padding(horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, Modifier.size(20.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(
+            label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize, stepSize = 0.5.sp),
+        )
     }
 }
 

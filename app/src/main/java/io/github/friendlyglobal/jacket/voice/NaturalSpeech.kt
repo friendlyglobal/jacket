@@ -6,7 +6,6 @@ import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -19,7 +18,7 @@ data class VoiceHealth(val pace: Float = 0f, val slow: Boolean = false, val hot:
  * Makes clips on the voice thread, most wanted first, and keeps the ones made for as long as
  * someone may still play them. Used from the main thread.
  */
-internal class Synthesizer(private val host: ModelHost, private val model: NaturalModel, private val speaker: Int) {
+internal class Synthesizer(private val source: ClipSource, private val shelf: SpeechShelf? = null) {
     enum class State { WAITING, RUNNING, DONE, FAILED }
 
     class Job(val text: String, val language: String, val speed: Float) {
@@ -51,12 +50,28 @@ internal class Synthesizer(private val host: ModelHost, private val model: Natur
     /** Each clip as it's made, and how many times its sound was refined: for keeping an eye on the pace. */
     var onMade: (Clip, Int) -> Unit = { _, _ -> }
 
-    fun find(text: String, language: String, speed: Float): Job? =
-        jobs.lastOrNull { it.text == text && it.language == language && it.speed == speed && it.state != State.FAILED && !it.cancelled }
+    /** The job for [text] at the pace a listener reading at [speed] is given (see [ClipSource.madeAt]), if there is one. */
+    fun find(text: String, language: String, speed: Float): Job? {
+        val pace = source.madeAt(speed)
+        return jobs.lastOrNull { it.text == text && it.language == language && it.speed == pace && it.state != State.FAILED && !it.cancelled }
+    }
+
+    /** Whether the sound of [text] is on its way or here already: made, being made, or kept from before. */
+    fun soon(text: String, language: String, speed: Float): Boolean =
+        find(text, language, speed)?.let { it.state != State.WAITING } == true || shelf?.contains(keyOf(text, language, source.madeAt(speed))) == true
+
+    private fun keyOf(text: String, language: String, pace: Float) = SpeechKey(source.voice, language, pace, text)
+
+    /** [job] has been heard: what was kept of it can go when there is need of room. */
+    fun heard(job: Job) {
+        val shelf = shelf ?: return
+        val key = keyOf(job.text, job.language, job.speed)
+        if (key in shelf) source.run { shelf.heard(key) }
+    }
 
     /** Asks for [text]; the higher the [priority], the sooner. Asking again for the same thing returns the same job. */
     fun request(text: String, language: String, speed: Float, priority: Int): Job {
-        val job = find(text, language, speed) ?: Job(text, language, speed).also { jobs += it }
+        val job = find(text, language, speed) ?: Job(text, language, source.madeAt(speed)).also { jobs += it }
         job.priority = priority
         pump()
         return job
@@ -81,16 +96,12 @@ internal class Synthesizer(private val host: ModelHost, private val model: Natur
         next.state = State.RUNNING
         running = next
         val steps = steps
-        host.run {
-            val started = SystemClock.elapsedRealtime()
+        source.run {
             val clip = runCatching {
-                val samples = model.synthesize(clean(next.text), speaker, next.language, next.speed, steps) { next.cancelled }
-                samples?.let {
-                    val pcm = SpeechTiming.trim(it, model.sampleRate)
-                    val words = SpeechTiming.words(next.text, localeOf(next.language))
-                    val timed = SpeechTiming.time(next.text, words, pcm, model.sampleRate, next.speed)
-                    Clip(next.text, pcm, model.sampleRate, next.speed, timed, SystemClock.elapsedRealtime() - started)
-                }
+                val key = keyOf(next.text, next.language, next.speed)
+                // Made beforehand, or paid for already.
+                shelf?.get(key)?.let { kept -> Clip(next.text, kept.pcm, kept.sampleRate, kept.speed, kept.words, synthMillis = 0L) }
+                    ?: source.make(next.text, next.language, next.speed, steps) { next.cancelled }?.also { if (source.keeps) shelf?.put(key, it) }
             }.onFailure { Log.w(TAG, "Couldn't speak a sentence", it) }.getOrNull()
             main.post { finish(next, clip, steps) }
         }
@@ -108,12 +119,8 @@ internal class Synthesizer(private val host: ModelHost, private val model: Natur
         pump()
     }
 
-    /** Line breaks and runs of spaces mean nothing to a voice. */
-    private fun clean(text: String): String = text.replace(WHITESPACE, " ").trim()
-
     companion object {
         private const val TAG = "JacketVoice"
-        private val WHITESPACE = Regex("\\s+")
     }
 }
 
@@ -132,9 +139,9 @@ internal class Synthesizer(private val host: ModelHost, private val model: Natur
  * What it does is logged under the `JacketVoice` tag: `adb logcat -s JacketVoice`.
  */
 internal class NaturalSpeech(
-    private val host: ModelHost,
-    private val model: NaturalModel,
-    speaker: Int,
+    private val source: ClipSource,
+    /** The speech kept for the book being read, if it is one (see [SpeechShelf]). */
+    shelf: SpeechShelf? = null,
     private val health: MutableStateFlow<VoiceHealth>,
     /** The phone is warming up (its own thermal status is moderate or worse): work further ahead, on fewer cores. */
     private val warm: () -> Boolean = { false },
@@ -144,6 +151,8 @@ internal class NaturalSpeech(
     private val thermal: () -> Int = { 0 },
     /** The screen is on, for the log. */
     private val screenOn: () -> Boolean = { true },
+    /** The phone is plugged in: the voice may be made more finely than a battery is spent on. */
+    private val charging: () -> Boolean = { false },
 ) {
     interface Listener {
         /** The voice has reached characters [range] of the text spoken as [id]. */
@@ -157,8 +166,8 @@ internal class NaturalSpeech(
 
     var listener: Listener? = null
 
-    private val synth = Synthesizer(host, model, speaker)
-    private val out = PcmOut(model.sampleRate)
+    private val synth = Synthesizer(source, shelf)
+    private val out = PcmOut(source.sampleRate)
     private var session: Session? = null
     private var paused: Paused? = null
 
@@ -181,7 +190,7 @@ internal class NaturalSpeech(
      * from then on (see [ModelHost.threadsFor]). Never taken back: on fewer it would only fall
      * behind again, and each change loads the model afresh.
      */
-    private var behind = host.isBehind(model)
+    private var behind = source.behind
 
     /** The model may have just been loaded again: the next piece made pays for it warming up, and says nothing of the pace. */
     private var reloaded = false
@@ -212,6 +221,8 @@ internal class NaturalSpeech(
         val pieces: List<IntRange>,
         val jobs: List<Synthesizer.Job>,
         val endsParagraph: Boolean,
+        /** The sentence after it, if it is known. */
+        val next: String?,
         val startPiece: Int,
         val startFrame: Int,
     ) {
@@ -270,11 +281,11 @@ internal class NaturalSpeech(
                 else -> clip.wordStartAt(resume.frame)
             }
             resume.jobs.forEachIndexed { i, job -> if (i >= resume.piece) synth.request(job.text, job.language, job.speed, CURRENT - i) }
-            next = Session(id, text, language, resume.pieces, resume.jobs, endsParagraph, resume.piece, frame)
+            next = Session(id, text, language, resume.pieces, resume.jobs, endsParagraph, upcoming.firstOrNull(), resume.piece, frame)
         } else {
             val pieces = piecesOf(text, language)
             val jobs = pieces.mapIndexed { i, range -> synth.request(text.substring(range), language, speed, CURRENT - i) }
-            next = Session(id, text, language, pieces, jobs, endsParagraph, 0, 0)
+            next = Session(id, text, language, pieces, jobs, endsParagraph, upcoming.firstOrNull(), 0, 0)
         }
         session = next
         meter.start(now, Process::getElapsedCpuTime, VoiceMeter::makingMs)
@@ -305,7 +316,7 @@ internal class NaturalSpeech(
         paused = null
         out.release()
         synth.close()
-        host.release(model)
+        source.close()
     }
 
     private fun cut() {
@@ -339,7 +350,7 @@ internal class NaturalSpeech(
     private fun planAhead() {
         val s = session ?: return
         val seconds = upcoming.map { piece ->
-            synth.find(piece, s.language, speed)?.clip?.let { it.millis / 1000f } ?: Cushion.estimate(piece, speed)
+            synth.find(piece, s.language, speed)?.clip?.let { heardMs(it) / 1000f } ?: Cushion.estimate(piece, speed)
         }
         val count = maxOf(Cushion.ahead(seconds, aim()), ahead.size).coerceAtMost(upcoming.size)
         ahead = upcoming.take(count).mapIndexed { i, piece -> synth.request(piece, s.language, speed, UPCOMING - i) }
@@ -349,7 +360,7 @@ internal class NaturalSpeech(
     /** The seconds of speech to keep ready (see [Cushion.target]). A change is logged. */
     private fun aim(): Float {
         val warm = warm()
-        val next = Cushion.target(warm, guard.struggling, model.sampleRate)
+        val next = Cushion.target(warm, guard.struggling, source.sampleRate)
         if (next != aim) {
             val why = when {
                 warm -> "the phone is warm"
@@ -372,11 +383,15 @@ internal class NaturalSpeech(
         var ms = 0L
         for (i in s.heardPiece until s.jobs.size) {
             val clip = s.jobs[i].clip ?: return ms / 1000f
-            ms += if (i == s.heardPiece) (clip.pcm.size - s.heardFrame).coerceAtLeast(0) * 1000L / clip.sampleRate else clip.millis
+            ms += heardMs(clip, from = if (i == s.heardPiece) s.heardFrame else 0)
         }
-        for (job in ahead) ms += (job.clip ?: return ms / 1000f).millis
+        for (job in ahead) ms += heardMs(job.clip ?: return ms / 1000f)
         return ms / 1000f
     }
+
+    /** How long [clip] takes to hear, from its frame [from] on: one made at another pace than the listener's is stretched to it. */
+    private fun heardMs(clip: Clip, from: Int = 0): Long =
+        ((clip.pcm.size - from).coerceAtLeast(0) * 1000L / clip.sampleRate * (clip.speed / speed.coerceAtLeast(0.25f))).toLong()
 
     /** Everything there is to make, as far as the reader has said what comes next, is made. */
     private fun caughtUp(): Boolean {
@@ -398,9 +413,9 @@ internal class NaturalSpeech(
         if (wanted == easedFor || inHand() < Cushion.RELOAD_SECONDS) return
         easedFor = wanted
         // Already on as many cores as wanted: nothing is loaded again, and the next piece counts.
-        if (!host.wouldEase(model, warm, behind)) return
+        if (!source.wouldEase(warm, behind)) return
         reloaded = true
-        host.ease(model, warm, behind)
+        source.ease(warm, behind)
     }
 
     /**
@@ -409,8 +424,7 @@ internal class NaturalSpeech(
      */
     private fun piecesOf(text: String, language: String): List<IntRange> {
         val whole = SpeechPieces.of(text, quickStart = false)
-        val first = synth.find(text.substring(whole.first()), language, speed)
-        return if (first != null && first.state != Synthesizer.State.WAITING) whole else SpeechPieces.of(text, quickStart = true)
+        return if (synth.soon(text.substring(whole.first()), language, speed)) whole else SpeechPieces.of(text, quickStart = true)
     }
 
     /** Hands piece [index] to the audio stream once its sound is made, then the one after it. */
@@ -420,7 +434,7 @@ internal class NaturalSpeech(
         val askedAt = SystemClock.elapsedRealtime()
         job.whenDone { clip ->
             if (session !== s) return@whenDone
-            if (clip == null && ++failures >= GIVE_UP_AFTER) {
+            if (clip == null && ++failures >= source.patience) {
                 session = null
                 dryAt = 0L
                 out.stop()
@@ -433,13 +447,8 @@ internal class NaturalSpeech(
             } else {
                 failures = 0
                 val offset = s.pieces[index].first
-                val breath = when {
-                    !last -> CLAUSE_MS
-                    s.endsParagraph -> PARAGRAPH_MS
-                    else -> SENTENCE_MS
-                }
-                // A brisker pace takes shorter breaths, though not in full proportion.
-                val pauseFrames = (breath / speed.pow(0.6f) * model.sampleRate / 1000f).toInt()
+                val breath = if (!last) Breath.within(job.text) else Breath.after(s.text, s.endsParagraph, s.next)
+                val pauseFrames = (Breath.at(breath, speed) * source.sampleRate / 1000f).toInt()
                 val ratio = speed / clip.speed
                 noteDry(clip, fromFrame, pauseFrames, ratio, askedAt)
                 // How long it is heard for, breath and all.
@@ -460,6 +469,7 @@ internal class NaturalSpeech(
                         onSpoken = {
                             if (session === s) {
                                 logCost(heardMs)
+                                synth.heard(job)
                                 if (last) finish(s)
                             }
                         },
@@ -481,7 +491,7 @@ internal class NaturalSpeech(
      */
     private fun logCost(heardMs: Long) {
         val reading = meter.heard(heardMs, SystemClock.elapsedRealtime(), Process::getElapsedCpuTime, VoiceMeter::makingMs) ?: return
-        Log.i(TAG, VoiceMeter.describe(reading, model.threads, synth.steps, inHand(), aim, thermal(), screenOn()))
+        Log.i(TAG, VoiceMeter.describe(reading, source.threads, synth.steps, inHand(), aim, thermal(), screenOn()))
     }
 
     /**
@@ -510,11 +520,19 @@ internal class NaturalSpeech(
      * To see every sentence on a phone: `adb shell setprop log.tag.JacketVoice DEBUG`.
      */
     private fun measure(clip: Clip, madeWith: Int) {
+        if (!source.onPhone) return
         made++
+        // Plugged in and cool, the voice may be finer than a battery is spent on; unplugged, it is as it was.
+        val finest = if (charging() && !warm()) QualityGuard.FINEST_STEPS else QualityGuard.FULL_STEPS
+        if (guard.finest != finest) {
+            guard = guard.within(finest)
+            synth.steps = guard.steps
+        }
         val inHand = inHand()
         // The first sentence after loading pays for the model warming up, and a very short one is
         // mostly overhead: neither says how the phone will fare.
         val untold = when {
+            clip.synthMillis == 0L -> "made beforehand"
             made == 1 -> "the first one"
             reloaded -> "the first one after loading again"
             !tellsThePace(clip.millis, clip.speed) -> "too short to tell"
@@ -582,16 +600,10 @@ internal class NaturalSpeech(
          */
         fun tellsThePace(millis: Long, speed: Float): Boolean = millis * speed >= 1_500f
 
-        /** Breaths, at normal pace: within a sentence cut in two, between sentences, between paragraphs. */
-        private const val CLAUSE_MS = 110f
-        private const val SENTENCE_MS = 300f
-        private const val PARAGRAPH_MS = 600f
-
         /** Stopped and started again within this: a change of pace, not a pause. */
         private const val SEAMLESS_MS = 400L
 
         /** After this long a pause, the sentence is read again from its start. */
         private const val FORGET_PAUSE_MS = 90_000L
-        private const val GIVE_UP_AFTER = 3
     }
 }

@@ -10,26 +10,37 @@ Store listing text lives in `fastlane/metadata/android/en-US/` (`title.txt`,
 
 ## 1. Data safety
 
+Since 1.7 the answer is no longer a plain "No". Everything works without sending anything, but a
+user can add a Google Cloud key of their own, and the sentences the cloud voice reads then go to
+Google. Play counts sending user data off the device as collecting it, whoever receives it, so
+say so (and check each answer against the form's current wording):
+
 | Question | Answer |
 | --- | --- |
-| Does your app collect or share any of the required user data types? | **No** |
-| Data collected | None |
-| Data shared | None |
+| Does your app collect or share any of the required user data types? | **Yes** |
+| Data type | **Files and docs** (the text of the user's own book, sentence by sentence) |
+| Collected? | Yes, **optional**: only while a cloud voice the user set up and chose is reading |
+| Shared? | **No**: the user starts it, after being told plainly what is sent and to whom, with their own Google account's key |
+| Purpose | App functionality |
+| Encrypted in transit? | Yes (HTTPS) |
+| Can users ask for deletion? | The developer holds nothing to delete. Removing the key in the app stops it |
 
-When you answer No, the form skips the per-data-type, encryption-in-transit and deletion
-questions, and the listing shows "No data collected" and "No data shared with third parties".
+**Why this is accurate.** Everything Jacket handles (book files, covers, reading positions,
+bookmarks, highlights, notes, settings) stays in app-private storage. Jacket has
+`android.permission.INTERNET` for two uses only, and a unit test (`NetworkUseTest`) fails the
+build if any other source file opens a connection:
 
-**Why this is accurate.** Play defines collection as transmitting user data off the device, and
-everything Jacket handles (book files, covers, reading positions, bookmarks, highlights, notes,
-settings) stays in app-private storage. Jacket has `android.permission.INTERNET` for one use
-only: downloading a natural voice's files from Jacket's public GitHub release
-(`friendlyglobal/jacket`, release `voices-1`), after the user agrees. That is an HTTPS GET of a
-public file; the request carries no user data (no account, identifier, cookie, or device model:
-the user agent is a plain "Jacket"), and nothing is uploaded. GitHub sees the IP address, as any
-server does for any download; the developer does not receive or have access to it. One file,
-`voice/VoiceDownload.kt`, does this, and a unit test (`NetworkUseTest`) fails the build if any
-other source file opens a connection. There are no SDKs for analytics, ads, crash reporting or
-sign-in.
+- `voice/VoiceDownload.kt` downloads a natural voice's files from Jacket's public GitHub release
+  (`friendlyglobal/jacket`, release `voices-1`), after the user agrees. That is an HTTPS GET of a
+  public file; the request carries no user data (no account, identifier, cookie, or device model:
+  the user agent is a plain "Jacket"), and nothing is uploaded. GitHub sees the IP address, as any
+  server does for any download.
+- `voice/CloudSpeech.kt` sends Google's Text-to-Speech API the sentence to be read, with the
+  user's own API key. It never runs without a key. No title, author, file or identifier goes with
+  it.
+
+The developer does not receive or have access to any of it. There are no SDKs for analytics,
+ads, crash reporting or sign-in.
 
 Edge cases, in case a reviewer asks (verify against the current form wording):
 
@@ -37,7 +48,7 @@ Edge cases, in case a reviewer asks (verify against the current form wording):
   list, reading positions, bookmarks, highlights, notes and settings (not book files) to the
   user's Google account backup. That is a Google-run device backup the developer cannot
   access; Play's form does not count it as collection by the developer.
-- **Voice download.** The only network use, described above. If Play's current wording counts
+- **Voice download.** Described above. If Play's current wording counts
   an IP address seen by a third-party file host as collected data, revisit this answer; as of
   this writing the request sends no data type from Play's list.
 - **Read-aloud.** Jacket's natural voices (downloaded once, as above) turn text into speech
@@ -58,8 +69,8 @@ Edge cases, in case a reviewer asks (verify against the current form wording):
 - **User-supplied content:** books stay on the user's device and are never shown to other users.
 - **Interaction:** no user-to-user communication or content sharing, no sharing of location,
   no purchases, no unrestricted internet access (no browser; the INTERNET permission is used only
-  to download voice files from GitHub, and a book's pages are kept offline). Answer **No** to
-  each.
+  to download voice files from GitHub and for Google's cloud voices with the user's own key, and a
+  book's pages are kept offline). Answer **No** to each.
 - **Expected result:** the lowest rating in each region (for example, IARC 3+ / Everyone).
 
 ## 3. Listing settings and other declarations
@@ -97,7 +108,8 @@ Since the voices are downloaded, Jacket's own manifest declares `INTERNET` and
 | `POST_NOTIFICATIONS` (only if present) | Jacket or Media3 | Shows the read-aloud playback notification with play/pause and skip. Media-session notifications are exempt from this permission on Android 13+, so it may not be declared at all; if it isn't, skip this line. |
 | `RECEIVE_BOOT_COMPLETED` | AndroidX WorkManager (used by the Glance widget) | WorkManager reschedules pending widget update work after a reboot. Jacket starts nothing of its own at boot. |
 | `WAKE_LOCK` | AndroidX WorkManager (used by the Glance widget) | Held briefly while widget update work runs. |
-| `INTERNET` | Jacket | Downloads a natural (text-to-speech) voice's files from Jacket's GitHub release, once, after the user agrees, so the app itself stays small. Used by one class only (`voice/VoiceDownload.kt`); HTTPS GET to github.com and its download host, nothing uploaded. |
+| `INTERNET` | Jacket | Downloads a natural (text-to-speech) voice's files from Jacket's GitHub release, once, after the user agrees, so the app itself stays small (`voice/VoiceDownload.kt`; HTTPS GET to github.com and its download host, nothing uploaded). And, only for a user who adds a Google Cloud key of their own, has Google's Text-to-Speech API read the book's sentences (`voice/CloudSpeech.kt`; HTTPS to texttospeech.googleapis.com). |
+| `BIND_JOB_SERVICE` (on a service, not requested) | Jacket (`PrepareService`) | Lets only Android start the job that prepares speech while the phone charges. |
 | `ACCESS_NETWORK_STATE` | Jacket; also AndroidX WorkManager (used by the Glance widget) | Tells Jacket whether the phone is online and whether it is on mobile data, so it can say the voice's size and ask first. Only reports on the connection; it cannot connect. |
 | `app.usefriendly.jacket.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core (generated) | Signature-level, internal to the app. No declaration needed. |
 

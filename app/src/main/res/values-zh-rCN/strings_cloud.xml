@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">云端语音</string>
+    <string name="cloud_voice_description">Google 的语音，使用你自己的密钥。需要联网。</string>
+    <string name="cloud_voice_tag">云端，来自 Google</string>
+    <string name="cloud_voice_female">女声</string>
+    <string name="cloud_voice_male">男声</string>
+    <string name="cloud_setup_body">Google 最自然的语音可以朗读你的书，使用你在自己账号中创建的 Google Cloud 密钥。</string>
+    <string name="cloud_setup_sends">朗读的每句话都会用你的密钥通过互联网发送给 Google。除此之外不会发送任何内容，也没有其他人会收到。手机上的语音仍和以前一样私密。</string>
+    <string name="cloud_setup_cost">Google 每月免费提供 %1$s 个字符，大约两本小说，超出部分由 Google 向你的账号收费。除非你另行选择，Jacket 会在此停下。</string>
+    <string name="cloud_setup_how">在 Google Cloud 中启用 Text-to-Speech API 并创建 API 密钥，然后粘贴到这里。</string>
+    <string name="cloud_open_google">打开 Google Cloud</string>
+    <string name="cloud_key">API 密钥</string>
+    <string name="cloud_key_stays">加密保存在这部手机上，不会进入任何备份。</string>
+    <string name="cloud_use_key">使用此密钥</string>
+    <string name="cloud_checking">正在检查密钥…</string>
+    <string name="cloud_key_ending">以 %1$s 结尾的密钥</string>
+    <string name="cloud_used">本月已用 %1$s / %2$s 个免费字符，按这部手机统计</string>
+    <string name="cloud_stop_at_free">到免费上限时停止</string>
+    <string name="cloud_stop_description">用完后，由手机上的语音继续朗读。</string>
+    <string name="cloud_remove_key">移除密钥</string>
+    <string name="cloud_not_in_language">Google 的语音不支持%1$s。</string>
+    <string name="cloud_private">云端语音是例外：朗读时，每句话都会用你的密钥发送给 Google。</string>
+    <string name="cloud_problem_unreachable">无法连接到 Google。请检查网络连接。</string>
+    <string name="cloud_problem_key">Google 无法识别此密钥。请检查是否完整复制。</string>
+    <string name="cloud_problem_not_allowed">此密钥无法使用 Text-to-Speech API。请在 Google Cloud 中启用，并允许该密钥使用。</string>
+    <string name="cloud_problem_quota">Google 表示此密钥暂时已达上限。请稍后再试。</string>
+    <string name="cloud_problem_refused">Google 无法朗读这段内容。请换一个语音试试。</string>
+    <string name="cloud_problem_limit">本月的免费字符已用完。下个月之前由手机上的语音朗读。</string>
+    <string name="cloud_reads_on">无法连接到云端语音。由%1$s继续朗读。</string>
+    <string name="prepare_title">充电时提前准备</string>
+    <string name="prepare_description">手机充电时，语音会为你正在听的书准备好接下来几小时的内容。音质最佳，收听时也更省电。</string>
+    <string name="prepare_size">这部手机上已准备 %1$s</string>
+</resources>

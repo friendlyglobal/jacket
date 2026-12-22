@@ -63,8 +63,6 @@
     <string name="library_add_books">책 추가</string>
     <string name="library_all_finished">모든 책을 다 읽었습니다. 다른 책을 추가해 보세요!</string>
     <string name="library_no_match">“%1$s”에 해당하는 책이 없습니다</string>
-    <string name="library_start_reading">읽기 시작</string>
-    <string name="library_continue_reading">이어 읽기</string>
     <string name="library_on_your_cover">커버 화면에 표시 중</string>
     <string name="library_title">서재</string>
     <string name="library_title_finished">완독</string>
@@ -75,7 +73,9 @@
     <string name="library_shelf_finished_count">완독 · %1$d</string>
     <string name="library_search_placeholder">제목 및 저자 검색</string>
     <string name="library_clear_search">검색어 지우기</string>
+    <string name="library_sort">책 정렬</string>
     <string name="library_more_options">옵션 더보기</string>
+    <string name="pane_resize">창 크기 조절</string>
     <string name="library_add_file_again">파일 다시 추가</string>
     <string name="library_finished_badge">완독</string>
     <string name="library_new_badge">새 책</string>
@@ -95,7 +95,7 @@
     <string name="library_empty_message">EPUB, PDF, FB2, CBZ 만화 또는 텍스트 파일을 추가하세요. Jacket은 비공개 사본을 보관하고, 읽는 동안 외부 화면이나 커버 화면 위젯에 표지를 보여 줍니다.</string>
     <string name="onboarding_next">다음</string>
     <string name="onboarding_skip">건너뛰기</string>
-    <string name="onboarding_private">책은 이 휴대전화에만 저장됩니다. Jacket은 계정이 필요 없으며, 요청할 때 음성을 다운로드하는 경우에만 인터넷에 연결합니다.</string>
+    <string name="onboarding_private">책은 이 휴대전화에만 저장됩니다. Jacket은 계정이 필요 없으며, 요청할 때 음성을 위해서만 인터넷에 연결합니다.</string>
 
     <string name="settings_title">설정</string>
     <string name="settings_subtitle">프로필, 커버 화면, 읽기</string>

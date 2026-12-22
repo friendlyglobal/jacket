@@ -37,15 +37,15 @@ Google Play: coming soon ·
   lights up as it's read, and the page turns with the voice.
 - **Your own books, and free ones.** EPUB, PDF, FB2, CBZ comics and plain text, plus 114 classics in
   16 languages to download for free.
-- **Nothing leaves your phone.** Jacket goes online for one thing only: to download a voice from
-  GitHub, once, when you say yes. Nothing is uploaded: no accounts, no ads, no analytics, no
-  tracking.
-- **In 18 languages**, with a Brazilian voice for Brazilian readers.
+- **Your books stay on your phone.** Jacket goes online only for a voice, and only when you say
+  so: to download one from GitHub, once, or, if you add a Google Cloud key of your own, to have
+  Google's cloud voices read to you. No accounts, no ads, no analytics, no tracking.
+- **In 18 languages**, with Brazilian voices for Brazilian readers.
 
 ## Install
 
 - **From GitHub:** open the [latest release](https://github.com/friendlyglobal/jacket/releases/latest),
-  download `Jacket-1.6.0.apk` and open it. Your browser asks once to be allowed to install apps.
+  download `Jacket-1.7.0.apk` and open it. Your browser asks once to be allowed to install apps.
   It's about 36 MB, and it runs on Android 8 and later; the natural voice downloads the first
   time you listen. Later
   versions install over it the same way, keeping your books and places.
@@ -144,14 +144,23 @@ Reports from Pixel Fold, Galaxy Z Fold/Flip and Razr owners are very welcome in
   where the natural voices don't know a language (Chinese, for now) the phone's own voice reads
   instead. Pick a voice in Settings or on the player, with a button to hear each one first; the
   same screen downloads, cancels or removes each set of voices.
-- **A Brazilian voice for Brazilian readers.** Portuguese books are read with a Brazilian accent
-  on a Brazilian phone (and wherever nothing says the reader is from Portugal), by a voice made
-  from recordings a volunteer gave to the public domain. Jacket works out the sounds itself, by
-  the rules of Brazilian speech: where the stress falls, open and closed vowels, "ti" and "di",
-  the r of "rato" and of "carro". Numbers, dates, money and abbreviations are read out in full
-  ("R$ 20,50" is "vinte reais e cinquenta centavos"), and books in the old spelling ("elle",
-  "theatro", "titulo") are read as they are said today. Voices with Portugal's accent are one
-  tap away in the same list.
+- **Brazilian voices for Brazilian readers.** Portuguese books are read with a Brazilian accent,
+  starting on Sofia. There is also Caio, a smaller download, made from recordings a volunteer gave
+  to the public domain. For Caio, Jacket works out the sounds itself, by the rules of Brazilian
+  speech: where the stress falls, open and closed vowels, "ti" and "di", the r of "rato" and of
+  "carro". Numbers, dates, money and abbreviations are read out in full ("R$ 20,50" is "vinte
+  reais e cinquenta centavos"), and books in the old spelling ("elle", "theatro", "titulo") are
+  read as they are said today.
+- **Pauses where a reader would breathe.** A comma, a full stop, a question, a line of dialogue
+  and a new paragraph each get a pause of their own length.
+- **Ready before you press play.** While the phone charges, the voice prepares the next hours of
+  the book you're listening to, at its best quality, so that listening later takes less from the
+  battery. It's kept on the phone and goes as you hear it; one switch turns it off.
+- **Google's cloud voices, if you want them.** Add a Google Cloud key of your own and Google's
+  Chirp 3: HD voices can read your books. Each sentence is then sent to Google, and Google bills
+  your account beyond its free monthly characters, so it's off until you add a key, it says so
+  first, and it stops at the free amount unless you decide otherwise. With no connection, a voice
+  on the phone reads on.
 - **Audiobook mode** for EPUB and text. The sentence being read is highlighted, and each word
   turns from soft gray to full ink (full white in dark mode) as it's spoken. The page turns
   itself to follow, and reading carries on into the next chapter. Sentences are made a little
@@ -199,12 +208,30 @@ are a first pass; corrections from native speakers are welcome (`app/src/main/re
   Jacket opens.
 - **No duplicates:** adding a file that's already in your library, even under another name,
   tells you it's there instead of making a second copy.
-- **Reading time and streak:** today's minutes and the run of days read, under the library's
-  title (off in Settings if you'd rather not count). Tap it for "Your reading": this week, this
-  month and this year, a calendar of the days you read, and the books you finished.
+- **Your book, one tap away:** a bar beside the + holds the book you're reading. Tap it to read on,
+  or its round button to listen; the ring around it is how far you are. While the voice reads with
+  the book shut, the bar is its player.
+- **Reading time and streak:** the days you've read in a row and your week, day by day, at the top
+  of the library; on an open foldable or a tablet, also the books you finished and your year (off
+  in Settings if you'd rather not count). Tap it for "Your reading": this week, this month and this
+  year, a calendar of the days you read, and the books you finished.
 - **Shortcuts:** long-press Jacket's icon for the book you're reading, the one before it, and
   "Listen".
-- **What's playing:** a book being read aloud shows a small moving mark on its cover.
+- **What's playing:** a book being read aloud shows a small moving mark on its cover, and a mini
+  player sits at the foot of the shelves: back a sentence, pause, stop, or a tap to open the page
+  the voice is on.
+
+### An open foldable
+- **The library across both halves:** your reading along the top, and the shelves with the whole
+  width below it, six covers to a row on most. No cover or button lies on the crease, and the bar
+  with your book keeps to one half.
+- **Settings in two panes, parted at the fold:** the groups on one half, the one you chose on the
+  other. Drag the handle between them to give either side more room: it settles on the crease when
+  let go near it, and a double tap sends it back there. Held half-open, the panes stay on either
+  side of the crease.
+- **Sheets beside the page, not over it:** text settings, contents, notes and voices open on the
+  far half, so the page is there to see while its type size changes. Tablets and phones on their
+  side get the same.
 
 ### Your data
 - **Backup:** Settings › Backup saves your books list, places, bookmarks, highlights and settings
@@ -255,13 +282,19 @@ are a first pass; corrections from native speakers are welcome (`app/src/main/re
 Read the [privacy policy](https://usefriendly.app/products/jacket/privacy/) (its source is
 [PRIVACY.md](PRIVACY.md)).
 
-Everything stays on the device. Jacket uses the internet for one thing: downloading a natural
-voice from Jacket's own release on GitHub, once, after you agree. GitHub sees your IP address, as
-with any download; nothing about you or your books is sent, and nothing is uploaded. That
-download is one small file of code,
-[`voice/VoiceDownload.kt`](app/src/main/java/io/github/friendlyglobal/jacket/voice/VoiceDownload.kt),
-and a test fails the build if anything else in Jacket opens a connection. The books you open
-can't reach the network: their pages are kept offline. The voices speak on the phone itself.
+Your books and your reading stay on the device. Jacket uses the internet for two things, each
+when you ask:
+
+- **Downloading a natural voice** from Jacket's own release on GitHub, once
+  ([`voice/VoiceDownload.kt`](app/src/main/java/io/github/friendlyglobal/jacket/voice/VoiceDownload.kt)).
+  GitHub sees your IP address, as with any download; nothing about you or your books is sent. The
+  downloaded voices speak on the phone itself.
+- **Google's cloud voices**, only for someone who adds a Google Cloud key of their own
+  ([`voice/CloudSpeech.kt`](app/src/main/java/io/github/friendlyglobal/jacket/voice/CloudSpeech.kt)).
+  Google is sent the sentences they read, with that key; not the book's title or file.
+
+A test fails the build if anything else in Jacket opens a connection. The books you open can't
+reach the network: their pages are kept offline.
 
 ## Building
 

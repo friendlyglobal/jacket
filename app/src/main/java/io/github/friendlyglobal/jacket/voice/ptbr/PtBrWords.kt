@@ -89,7 +89,7 @@ internal object PtBrWords {
 ela + estrela pela
 elo + cabelo modelo camelo gelo pelo selo zelo apelo desvelo cotovelo tornozelo pesadelo novelo atropelo degelo
 ele + ele aquele dele nele daquele naquele
-eto + preto soneto coreto folheto amuleto esqueleto boleto panfleto espeto gueto livreto graveto carreto minueto dueto quarteto terceto quinteto sexteto galeto
+eto + prometo comprometo meto remeto submeto cometo acometo intrometo arremeto derreto preto soneto coreto folheto amuleto esqueleto boleto panfleto espeto gueto livreto graveto carreto minueto dueto quarteto terceto quinteto sexteto galeto
 eta - peta poeta profeta atleta meta seta reta dieta bicicleta completa secreta direta neta concreta discreta correta quieta inquieta repleta predileta dileta obsoleta analfabeta asceta esteta indireta incorreta incompleta indiscreta seleta coleta bisneta
 ete - sete dezessete repete compete promete mete submete reflete derrete remete comete acomete intromete compromete chiclete confete disquete espaguete omelete vedete croquete raquete maquete gilete pivete
 ero + tempero desespero exagero esmero
@@ -108,12 +108,13 @@ edo - credo
 eda - moeda queda leda
 ede + rede parede sede
 ega + chega grega aconchega achega
-ego - cego prego nego ego carrego entrego navego
+ego - cego pego prego nego ego carrego entrego navego
 egue + chegue aconchegue
 eco + seco beco
 eca + seca
 eque +
 esa - pesa lesa
+ezo + desprezo menosprezo
 eza - reza preza despreza embeleza
 eso -
 ese +
@@ -131,8 +132,8 @@ esmo -
 esma -
 esde -
 erba + soberba
-essa + condessa abadessa espessa
-esso + gesso avesso travesso espesso
+essa + desça cresça condessa abadessa espessa
+esso + desço cresço gesso avesso travesso espesso
 ece +
 ecem +
 eça - peça começa tropeça impeça despeça meça
@@ -172,7 +173,7 @@ erdo - lerdo
 erca -
 erco -
 erva +
-ervo - servo cervo
+ervo - conservo observo preservo reservo servo cervo
 erve +
 ervem +
 erbo + soberbo
@@ -233,7 +234,7 @@ oga +
 ogo + fogo jogo rogo pedagogo demagogo desafogo
 ogue +
 oca + boca
-oco + oco coco soco troco toco sufoco barroco
+oco + oco coco soco troco sufoco barroco
 oque +
 opa + sopa estopa popa
 opo + topo escopo
@@ -246,7 +247,7 @@ obra +
 obro - cobro sobro
 obre + sobre
 ova + escova alcova
-ovo - provo aprovo renovo reprovo comprovo
+ovo - provo aprovo renovo inovo reprovo comprovo
 ove +
 ovem +
 ofa + fofa
@@ -266,7 +267,7 @@ olhem +
 olham +
 olhas +
 orta +
-orto - corto importo suporto comporto exporto
+orto - transporto corto importo suporto comporto exporto
 orte +
 orda + gorda
 ordo - concordo recordo discordo
@@ -297,6 +298,7 @@ ossem + fossem
 oço -
 oça + moça
 osto -
+ostro - mostro
 osta +
 oste + foste
 ostos + gostos rostos

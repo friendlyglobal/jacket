@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">Voce nel cloud</string>
+    <string name="cloud_voice_description">Le voci di Google, con una chiave tua. Serve internet.</string>
+    <string name="cloud_voice_tag">Nel cloud, di Google</string>
+    <string name="cloud_voice_female">Femminile</string>
+    <string name="cloud_voice_male">Maschile</string>
+    <string name="cloud_setup_body">Le voci più naturali di Google possono leggere i tuoi libri, con una chiave Google Cloud che crei nel tuo account.</string>
+    <string name="cloud_setup_sends">Ogni frase letta viene inviata a Google via internet, con la tua chiave. Non viene inviato altro, e nessun altro la riceve. Le voci sul telefono restano private come sempre.</string>
+    <string name="cloud_setup_cost">Google ti dà %1$s caratteri gratis al mese, circa due romanzi, e addebita il resto al tuo account. Jacket si ferma lì, a meno che tu non dica altrimenti.</string>
+    <string name="cloud_setup_how">In Google Cloud, attiva la Text-to-Speech API e crea una chiave API. Poi incollala qui.</string>
+    <string name="cloud_open_google">Apri Google Cloud</string>
+    <string name="cloud_key">Chiave API</string>
+    <string name="cloud_key_stays">Conservata cifrata su questo telefono, e in nessun backup.</string>
+    <string name="cloud_use_key">Usa questa chiave</string>
+    <string name="cloud_checking">Controllo della chiave…</string>
+    <string name="cloud_key_ending">Chiave che termina con %1$s</string>
+    <string name="cloud_used">%1$s di %2$s caratteri gratuiti usati questo mese, contati su questo telefono</string>
+    <string name="cloud_stop_at_free">Fermati al limite gratuito</string>
+    <string name="cloud_stop_description">Quando finiscono, una voce del telefono continua a leggere.</string>
+    <string name="cloud_remove_key">Rimuovi la chiave</string>
+    <string name="cloud_not_in_language">Le voci di Google non parlano questa lingua: %1$s.</string>
+    <string name="cloud_private">La voce nel cloud è l\'eccezione: mentre legge, ogni frase viene inviata a Google con la tua chiave.</string>
+    <string name="cloud_problem_unreachable">Impossibile raggiungere Google. Controlla la connessione.</string>
+    <string name="cloud_problem_key">Google non riconosce questa chiave. Controlla di averla copiata tutta.</string>
+    <string name="cloud_problem_not_allowed">Questa chiave non può usare la Text-to-Speech API. Attivala in Google Cloud e consenti alla chiave di usarla.</string>
+    <string name="cloud_problem_quota">Google dice che questa chiave ha raggiunto il limite per ora. Riprova più tardi.</string>
+    <string name="cloud_problem_refused">Google non è riuscito a dirlo. Prova un\'altra voce.</string>
+    <string name="cloud_problem_limit">I caratteri gratuiti di questo mese sono finiti. Una voce del telefono legge fino al mese prossimo.</string>
+    <string name="cloud_reads_on">La voce nel cloud non è raggiungibile. %1$s continua a leggere.</string>
+    <string name="prepare_title">Prepara durante la ricarica</string>
+    <string name="prepare_description">Mentre il telefono si ricarica, la voce prepara le prossime ore del libro che stai ascoltando. Suona al meglio, e ascoltare consuma meno batteria.</string>
+    <string name="prepare_size">%1$s pronti su questo telefono</string>
+</resources>

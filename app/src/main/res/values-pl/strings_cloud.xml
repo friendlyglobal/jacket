@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">Głos z chmury</string>
+    <string name="cloud_voice_description">Głosy Google, z Twoim własnym kluczem. Wymaga internetu.</string>
+    <string name="cloud_voice_tag">Chmura, od Google</string>
+    <string name="cloud_voice_female">Kobiecy</string>
+    <string name="cloud_voice_male">Męski</string>
+    <string name="cloud_setup_body">Najbardziej naturalne głosy Google mogą czytać Twoje książki, z kluczem Google Cloud, który tworzysz na własnym koncie.</string>
+    <string name="cloud_setup_sends">Każde czytane zdanie jest wysyłane przez internet do Google, z Twoim kluczem. Nic więcej nie jest wysyłane i nikt inny go nie dostaje. Głosy na telefonie są tak samo prywatne jak dotąd.</string>
+    <string name="cloud_setup_cost">Google daje %1$s darmowych znaków miesięcznie, czyli około dwóch powieści, a za resztę obciąża Twoje konto. Jacket wtedy przestaje, chyba że zdecydujesz inaczej.</string>
+    <string name="cloud_setup_how">W Google Cloud włącz Text-to-Speech API i utwórz klucz API. Potem wklej go tutaj.</string>
+    <string name="cloud_open_google">Otwórz Google Cloud</string>
+    <string name="cloud_key">Klucz API</string>
+    <string name="cloud_key_stays">Przechowywany w postaci zaszyfrowanej na tym telefonie i w żadnej kopii zapasowej.</string>
+    <string name="cloud_use_key">Użyj tego klucza</string>
+    <string name="cloud_checking">Sprawdzanie klucza…</string>
+    <string name="cloud_key_ending">Klucz kończy się na %1$s</string>
+    <string name="cloud_used">Wykorzystane darmowe znaki w tym miesiącu: %1$s z %2$s, według tego telefonu</string>
+    <string name="cloud_stop_at_free">Zatrzymaj na darmowym limicie</string>
+    <string name="cloud_stop_description">Gdy się skończą, dalej czyta głos z telefonu.</string>
+    <string name="cloud_remove_key">Usuń klucz</string>
+    <string name="cloud_not_in_language">Głosy Google nie znają tego języka: %1$s.</string>
+    <string name="cloud_private">Głos z chmury jest wyjątkiem: gdy czyta, każde zdanie jest wysyłane do Google z Twoim kluczem.</string>
+    <string name="cloud_problem_unreachable">Nie udało się połączyć z Google. Sprawdź połączenie.</string>
+    <string name="cloud_problem_key">Google nie rozpoznaje tego klucza. Sprawdź, czy został skopiowany w całości.</string>
+    <string name="cloud_problem_not_allowed">Ten klucz nie może używać Text-to-Speech API. Włącz je w Google Cloud i zezwól na nie dla tego klucza.</string>
+    <string name="cloud_problem_quota">Według Google ten klucz osiągnął na razie swój limit. Spróbuj później.</string>
+    <string name="cloud_problem_refused">Google nie mógł tego powiedzieć. Wypróbuj inny głos.</string>
+    <string name="cloud_problem_limit">Darmowe znaki na ten miesiąc się skończyły. Do przyszłego miesiąca czyta głos z telefonu.</string>
+    <string name="cloud_reads_on">Głos z chmury jest niedostępny. Dalej czyta %1$s.</string>
+    <string name="prepare_title">Przygotuj podczas ładowania</string>
+    <string name="prepare_description">Gdy telefon się ładuje, głos przygotowuje kolejne godziny książki, której słuchasz. Brzmi wtedy najlepiej, a słuchanie zużywa mniej baterii.</string>
+    <string name="prepare_size">Gotowe na tym telefonie: %1$s</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_voice">클라우드 음성</string>
+    <string name="cloud_voice_description">내 키로 사용하는 Google 음성입니다. 인터넷이 필요합니다.</string>
+    <string name="cloud_voice_tag">클라우드, Google 제공</string>
+    <string name="cloud_voice_female">여성</string>
+    <string name="cloud_voice_male">남성</string>
+    <string name="cloud_setup_body">Google의 가장 자연스러운 음성으로 책을 들을 수 있습니다. 내 계정에서 만든 Google Cloud 키를 사용합니다.</string>
+    <string name="cloud_setup_sends">읽는 문장은 하나씩 내 키와 함께 인터넷을 통해 Google로 전송됩니다. 그 밖에는 아무것도 전송되지 않으며, 다른 누구도 받지 않습니다. 휴대전화 안의 음성은 이전과 똑같이 외부로 아무것도 보내지 않습니다.</string>
+    <string name="cloud_setup_cost">Google은 매달 %1$s자(소설 두 권 정도)를 무료로 제공하고, 초과분은 내 계정에 청구합니다. 따로 설정하지 않으면 Jacket은 거기서 멈춥니다.</string>
+    <string name="cloud_setup_how">Google Cloud에서 Text-to-Speech API를 사용 설정하고 API 키를 만드세요. 그런 다음 여기에 붙여 넣으세요.</string>
+    <string name="cloud_open_google">Google Cloud 열기</string>
+    <string name="cloud_key">API 키</string>
+    <string name="cloud_key_stays">이 휴대전화에 암호화되어 저장되며, 백업에는 포함되지 않습니다.</string>
+    <string name="cloud_use_key">이 키 사용</string>
+    <string name="cloud_checking">키 확인 중…</string>
+    <string name="cloud_key_ending">%1$s(으)로 끝나는 키</string>
+    <string name="cloud_used">이번 달 무료 %2$s자 중 %1$s자 사용(이 휴대전화에서 센 값)</string>
+    <string name="cloud_stop_at_free">무료 한도에서 멈추기</string>
+    <string name="cloud_stop_description">다 쓰면 휴대전화 안의 음성이 이어서 읽습니다.</string>
+    <string name="cloud_remove_key">키 삭제</string>
+    <string name="cloud_not_in_language">Google 음성은 %1$s을(를) 지원하지 않습니다.</string>
+    <string name="cloud_private">클라우드 음성은 예외입니다. 읽는 동안 문장이 하나씩 내 키와 함께 Google로 전송됩니다.</string>
+    <string name="cloud_problem_unreachable">Google에 연결할 수 없습니다. 연결 상태를 확인하세요.</string>
+    <string name="cloud_problem_key">Google이 이 키를 인식하지 못합니다. 전체를 복사했는지 확인하세요.</string>
+    <string name="cloud_problem_not_allowed">이 키로는 Text-to-Speech API를 사용할 수 없습니다. Google Cloud에서 API를 사용 설정하고 키에 허용하세요.</string>
+    <string name="cloud_problem_quota">Google에 따르면 이 키가 현재 한도에 도달했습니다. 나중에 다시 시도하세요.</string>
+    <string name="cloud_problem_refused">Google 음성으로 읽지 못했습니다. 다른 음성을 사용해 보세요.</string>
+    <string name="cloud_problem_limit">이번 달 무료 글자 수를 모두 사용했습니다. 다음 달까지 휴대전화 안의 음성이 읽습니다.</string>
+    <string name="cloud_reads_on">클라우드 음성에 연결할 수 없습니다. %1$s이(가) 이어서 읽습니다.</string>
+    <string name="prepare_title">충전 중에 준비하기</string>
+    <string name="prepare_description">휴대전화를 충전하는 동안 듣고 있는 책의 다음 몇 시간 분량을 미리 준비합니다. 가장 좋은 소리로 들리고, 들을 때 배터리를 덜 씁니다.</string>
+    <string name="prepare_size">이 휴대전화에 %1$s 준비됨</string>
+</resources>

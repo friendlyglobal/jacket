@@ -1,7 +1,26 @@
 package io.github.friendlyglobal.jacket.ui.settings
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import io.github.friendlyglobal.jacket.reader.PrepareSpeech
+import androidx.compose.runtime.produceState
+import android.text.format.Formatter
+import io.github.friendlyglobal.jacket.ui.AdaptiveSheet
+import io.github.friendlyglobal.jacket.ui.TwoPanes
+import io.github.friendlyglobal.jacket.ui.roomForTwoPanes
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.TopAppBar
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,7 +96,6 @@ import io.github.friendlyglobal.jacket.voices
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.launch
 import android.text.format.DateUtils
@@ -180,30 +198,8 @@ fun SettingsScreen(
         onSettings(change)
     }
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection).predictiveBack(onBack),
-        topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.settings_title), modifier = Modifier.asHeading()) },
-                subtitle = { Text(stringResource(R.string.settings_subtitle)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(JacketIcons.Back, stringResource(R.string.common_back)) } },
-                scrollBehavior = scroll,
-            )
-        },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            contentPadding = PaddingValues(
-                start = 16.dp, end = 16.dp,
-                top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp,
-            ),
-        ) {
-            val column = Modifier.widthIn(max = 640.dp).fillMaxWidth()
-
-            item { ProfileCard(state, column) }
-
-            item { GroupTitle(stringResource(R.string.settings_group_cover_screen), column) }
+    val sections = listOf(
+        SettingsSection(stringResource(R.string.settings_group_cover_screen), JacketIcons.OuterScreen) { column ->
             item {
                 Group(column) {
                     // Only a phone that folds can be closed on a book.
@@ -279,16 +275,16 @@ fun SettingsScreen(
             item {
                 Hint(stringResource(R.string.settings_cover_hint), column)
             }
-
-            item { GroupTitle(stringResource(R.string.settings_group_reading), column) }
+        },
+        SettingsSection(stringResource(R.string.settings_group_reading), JacketIcons.Book) { column ->
             item { ReadingControls(settings, onSettings, column) }
-
-            item { GroupTitle(stringResource(R.string.settings_group_listening), column) }
+        },
+        SettingsSection(stringResource(R.string.settings_group_listening), JacketIcons.Headphones) { column ->
             item {
                 Group(column) {
                     SegmentedListItem(
                         onClick = { haptics.tick(); choosingVoice = true },
-                        shapes = ListItemDefaults.segmentedShapes(0, 5),
+                        shapes = ListItemDefaults.segmentedShapes(0, 6),
                         leadingContent = { Icon(JacketIcons.Voice, null) },
                         supportingContent = { Text(voiceLabel(phoneLanguage, settings)) },
                     ) { Text(stringResource(R.string.voice_title)) }
@@ -297,29 +293,41 @@ fun SettingsScreen(
                             haptics.tick()
                             runCatching { context.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         },
-                        shapes = ListItemDefaults.segmentedShapes(1, 5),
+                        shapes = ListItemDefaults.segmentedShapes(1, 6),
                         leadingContent = { Icon(JacketIcons.Volume, null) },
                         supportingContent = { Text(stringResource(R.string.voice_phone_settings_description)) },
                     ) { Text(stringResource(R.string.voice_phone_settings)) }
                     SegmentedListItem(
                         onClick = { haptics.tick(); showingWords = true },
-                        shapes = ListItemDefaults.segmentedShapes(2, 5),
+                        shapes = ListItemDefaults.segmentedShapes(2, 6),
                         leadingContent = { Icon(JacketIcons.Voice, null) },
                         supportingContent = { Text(stringResource(R.string.say_hint)) },
                     ) { Text(stringResource(R.string.say_title)) }
                     SwitchRow(
-                        3, 5, stringResource(R.string.listen_skip_notes),
+                        3, 6, stringResource(R.string.listen_skip_notes),
                         stringResource(R.string.listen_skip_notes_description), settings.skipNoteNumbers,
                     ) { toggle(it) { s -> s.copy(skipNoteNumbers = it) } }
                     SwitchRow(
-                        4, 5, stringResource(R.string.listen_screen_on),
+                        4, 6, stringResource(R.string.listen_screen_on),
                         stringResource(R.string.listen_screen_on_description), settings.screenOnWhileListening,
                     ) { toggle(it) { s -> s.copy(screenOnWhileListening = it) } }
+                    // (What it has made so far, in the room it takes on the phone.)
+                    val made by produceState(0L, settings.prepareSpeech) { value = withContext(Dispatchers.IO) { context.voices.prepared.bytes() } }
+                    SwitchRow(
+                        5, 6, stringResource(R.string.prepare_title),
+                        stringResource(R.string.prepare_description) +
+                            if (settings.prepareSpeech && made > 0L) "\n" + stringResource(R.string.prepare_size, Formatter.formatShortFileSize(context, made)) else "",
+                        settings.prepareSpeech,
+                    ) { on ->
+                        toggle(on) { s -> s.copy(prepareSpeech = on) }
+                        // Off, what it made goes too; on again, it goes on with the book last listened to.
+                        if (on) PrepareSpeech.plan(context.applicationContext) else scope.launch { PrepareSpeech.forget(context.applicationContext) }
+                    }
                 }
             }
             item { Hint(stringResource(R.string.voice_settings_hint), column) }
-
-            item { GroupTitle(stringResource(R.string.settings_group_appearance), column) }
+        },
+        SettingsSection(stringResource(R.string.settings_group_appearance), JacketIcons.Palette) { column ->
             item {
                 Group(column) {
                     SwitchRow(
@@ -329,8 +337,8 @@ fun SettingsScreen(
                     ) { toggle(it) { s -> s.copy(bookColors = it) } }
                 }
             }
-
-            item { GroupTitle(stringResource(R.string.library_title), column) }
+        },
+        SettingsSection(stringResource(R.string.library_title), JacketIcons.Contents) { column ->
             item {
                 Group(column) {
                     val folder = settings.watchFolder
@@ -377,8 +385,8 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.reading_title)) }
                 }
             }
-
-            item { GroupTitle(stringResource(R.string.settings_group_backup), column) }
+        },
+        SettingsSection(stringResource(R.string.settings_group_backup), JacketIcons.Upload) { column ->
             item {
                 Group(column) {
                     SegmentedListItem(
@@ -407,13 +415,13 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.settings_backup_restore)) }
                 }
             }
-
-            // Reading on two devices: each offers to go to the page the other reached.
-            item { GroupTitle(stringResource(R.string.catch_up_group), column) }
+        },
+        // Reading on two devices: each offers to go to the page the other reached.
+        SettingsSection(stringResource(R.string.catch_up_group), JacketIcons.Devices) { column ->
             item { CatchUpSettings(haptics, column) }
             item { Hint(stringResource(R.string.catch_up_hint), column) }
-
-            item { GroupTitle(stringResource(R.string.notes_tab_highlights), column) }
+        },
+        SettingsSection(stringResource(R.string.notes_tab_highlights), JacketIcons.Highlight) { column ->
             item {
                 Group(column) {
                     SegmentedListItem(
@@ -433,8 +441,8 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.settings_highlights_save)) }
                 }
             }
-
-            item { GroupTitle(stringResource(R.string.settings_group_about), column) }
+        },
+        SettingsSection(stringResource(R.string.settings_group_about), JacketIcons.Info) { column ->
             item {
                 Group(column) {
                     val version = remember {
@@ -446,7 +454,7 @@ fun SettingsScreen(
                         supportingContent = { Text(stringResource(R.string.settings_about_version, version)) },
                     ) { Text(stringResource(R.string.app_name)) }
                     // Play asks for the policy inside the app too; the browser opens it (Jacket's own
-                    // use of the internet is the voice download alone).
+                    // use of the internet is for voices alone).
                     SegmentedListItem(
                         onClick = {
                             haptics.tick()
@@ -473,10 +481,88 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.settings_about_licenses)) }
                 }
             }
+        },
+    )
+
+    // On a phone, one page with every group down it. With room for two panes, the groups down one
+    // side and the one chosen on the other, parted at the fold where there is one.
+    val wide = roomForTwoPanes()
+    var chosen by rememberSaveable { mutableIntStateOf(0) }
+    var split by rememberSaveable { mutableFloatStateOf(0f) }
+    Scaffold(
+        modifier = (if (wide) Modifier else Modifier.nestedScroll(scroll.nestedScrollConnection)).predictiveBack(onBack),
+        topBar = {
+            val title = @Composable { Text(stringResource(R.string.settings_title), modifier = Modifier.asHeading()) }
+            val back = @Composable { IconButton(onClick = onBack) { Icon(JacketIcons.Back, stringResource(R.string.common_back)) } }
+            if (wide) {
+                TopAppBar(title = title, navigationIcon = back)
+            } else {
+                LargeFlexibleTopAppBar(title = title, subtitle = { Text(stringResource(R.string.settings_subtitle)) }, navigationIcon = back, scrollBehavior = scroll)
+            }
+        },
+    ) { padding ->
+        val column = Modifier.widthIn(max = 640.dp).fillMaxWidth()
+        // (On its side, a phone has its camera, and perhaps its navigation buttons, at one end.)
+        val side = LocalLayoutDirection.current
+        val sideStart = padding.calculateStartPadding(side) + 16.dp
+        val sideEnd = padding.calculateEndPadding(side) + 16.dp
+        if (wide) {
+            val around = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp)
+            val shown = sections[chosen.coerceIn(sections.indices)]
+            TwoPanes(
+                chosen = split,
+                onChosen = { split = it },
+                usual = { (it * 0.38f).coerceIn(300.dp, 400.dp) },
+                start = {
+                    LazyColumn(Modifier.fillMaxSize().padding(start = sideStart), contentPadding = around) {
+                        item { ProfileCard(state, Modifier.fillMaxWidth()) }
+                        item {
+                            Column(Modifier.padding(top = 16.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                                sections.forEachIndexed { index, section ->
+                                    SegmentedListItem(
+                                        selected = section === shown,
+                                        onClick = { haptics.tick(); chosen = index },
+                                        shapes = ListItemDefaults.segmentedShapes(index, sections.size),
+                                        leadingContent = { Icon(section.icon, null) },
+                                    ) { Text(section.title) }
+                                }
+                            }
+                        }
+                    }
+                },
+                end = {
+                    // (Each group from its top.)
+                    key(shown.title) {
+                        LazyColumn(
+                            Modifier.fillMaxSize().padding(end = sideEnd),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            contentPadding = around,
+                        ) {
+                            item { GroupTitle(shown.title, column, first = true) }
+                            shown.items(this, column)
+                        }
+                    }
+                },
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                contentPadding = PaddingValues(
+                    start = sideStart, end = sideEnd,
+                    top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp,
+                ),
+            ) {
+                item { ProfileCard(state, column) }
+                sections.forEach { section ->
+                    item { GroupTitle(section.title, column) }
+                    section.items(this, column)
+                }
+            }
         }
     }
     if (choosingVoice) {
-        ModalBottomSheet(onDismissRequest = { choosingVoice = false }) {
+        AdaptiveSheet(onGone = { choosingVoice = false }) {
             VoicePicker(
                 language = phoneLanguage,
                 settings = settings,
@@ -486,7 +572,7 @@ fun SettingsScreen(
         }
     }
     if (showingWords) {
-        ModalBottomSheet(onDismissRequest = { showingWords = false }) {
+        AdaptiveSheet(onGone = { showingWords = false }) {
             val everyBook = stringResource(R.string.say_scope_all)
             SayItList(
                 sayings = state.sayings,
@@ -566,12 +652,21 @@ private fun ProfileCard(state: LibraryState, modifier: Modifier) {
 
 /** The name of a group of settings: a heading, so a screen reader can go from group to group down a long page. */
 @Composable
-private fun GroupTitle(text: String, modifier: Modifier) {
+private fun GroupTitle(
+    text: String,
+    modifier: Modifier,
+    /** At the head of a pane of its own. */
+    first: Boolean = false,
+) {
     Text(
-        text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 16.dp, top = 28.dp, bottom = 10.dp).asHeading(),
+        text, color = MaterialTheme.colorScheme.primary,
+        style = if (first) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall,
+        modifier = modifier.padding(start = 16.dp, top = if (first) 4.dp else 28.dp, bottom = 10.dp).asHeading(),
     )
 }
+
+/** A group of settings: its name, what stands for it in the list of them, and its rows. */
+private class SettingsSection(val title: String, val icon: ImageVector, val items: LazyListScope.(Modifier) -> Unit)
 
 @Composable
 private fun Group(modifier: Modifier, content: @Composable () -> Unit) {

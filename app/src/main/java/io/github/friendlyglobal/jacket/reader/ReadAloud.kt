@@ -21,11 +21,14 @@ import io.github.friendlyglobal.jacket.importer.PdfPlace
 import io.github.friendlyglobal.jacket.importer.TextLayout
 import io.github.friendlyglobal.jacket.voice.NaturalTtsEngineProvider
 import io.github.friendlyglobal.jacket.voice.NaturalTtsPreferences
+import io.github.friendlyglobal.jacket.voice.CLOUD_PACK
+import io.github.friendlyglobal.jacket.voice.Passage
 import io.github.friendlyglobal.jacket.voice.SentenceLookahead
 import io.github.friendlyglobal.jacket.voice.SpeechEdits
 import io.github.friendlyglobal.jacket.voice.SpokenEngineProvider
 import io.github.friendlyglobal.jacket.voice.VoiceRef
 import io.github.friendlyglobal.jacket.voice.spokenSentences
+import io.github.friendlyglobal.jacket.library
 import io.github.friendlyglobal.jacket.voices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -56,6 +59,7 @@ import org.readium.r2.shared.publication.html.cssSelector
 import org.readium.r2.shared.publication.services.content.Content
 import org.readium.r2.shared.util.Language
 import org.readium.r2.shared.util.Url
+import org.readium.r2.shared.util.mediatype.MediaType
 import org.readium.r2.shared.util.getOrElse
 import kotlin.math.roundToInt
 
@@ -448,6 +452,30 @@ internal class ReadAloud(
         }
     }
 
+    /** What a natural voice goes by to work ahead of the listener, while one is reading. */
+    private var lookahead: SentenceLookahead? = null
+    private var following: Job? = null
+
+    /**
+     * Tells a natural voice what the chapter file [file] says, and the one after it, so that it
+     * can make its sentences well before they are due, however short the paragraphs are.
+     */
+    private fun follow(file: Url) {
+        val lookahead = lookahead ?: return
+        val order = publication.readingOrder
+        val at = order.indexOfFirst { it.url().removeFragment().isEquivalent(file.removeFragment()) }
+        if (at < 0) return
+        following?.cancel()
+        following = scope.launch {
+            val said = publication.metadata.language?.code
+            var passages = emptyList<Passage>()
+            for (link in listOfNotNull(order[at], order.getOrNull(at + 1))) {
+                passages = passages + files.passages(link.url(), link.mediaType ?: MediaType.XHTML, language, said)
+                lookahead.follow(passages)
+            }
+        }
+    }
+
     /** Readium's read-aloud navigator, whichever voice is behind it. */
     private var tts: TtsNavigator<*, *, *, *>? = null
 
@@ -609,7 +637,9 @@ internal class ReadAloud(
                             page?.onEnded?.invoke() ?: unseen.save(ended = true)
                             stop()
                         }
-                        is TtsNavigator.State.Failure -> fail(context.getString(R.string.listen_stopped_error, state.error.message))
+                        is TtsNavigator.State.Failure ->
+                            if (tuned?.voice?.pack == CLOUD_PACK) readOnFromThePhone(tts)
+                            else fail(context.getString(R.string.listen_stopped_error, state.error.message))
                         else -> {}
                     }
                 }
@@ -640,6 +670,7 @@ internal class ReadAloud(
                     if (location.href != file) {
                         file = location.href
                         notesNear(location.href)
+                        follow(location.href)
                     }
                     // The sentences a tap moves the voice past aren't shown, said or followed.
                     if (jumping) return@collect
@@ -966,12 +997,14 @@ internal class ReadAloud(
         readyAtOpen = context.voices.ready.value
         // Before Readium cuts the first paragraph into sentences: the notes' numbers in it.
         readNotes(from?.href ?: navigator()?.currentLocator?.value?.href)
+        lookahead = null
         voice?.let { ref ->
             val lookahead = SentenceLookahead(edits)
-            val engine = SpokenEngineProvider(NaturalTtsEngineProvider(context.voices, ref, lookahead, language), edits)
+            val engine = SpokenEngineProvider(NaturalTtsEngineProvider(context.voices, ref, lookahead, language, bookId), edits)
             val factory = TtsNavigatorFactory(app, publication, engine, tokenizerFactory = lookahead::tokenizer)
             val natural = factory?.createNavigator(listener, from, NaturalTtsPreferences(language = forced, speed = speed.toDouble()))?.getOrNull()
             if (natural != null) {
+                this.lookahead = lookahead
                 submitRate = { rate -> natural.submitPreferences(NaturalTtsPreferences(language = forced, speed = rate.toDouble())) }
                 return natural
             }
@@ -1007,13 +1040,19 @@ internal class ReadAloud(
         // takes over where a sentence ends, rather than cut one off and say it again. Its model is
         // loaded meanwhile, so the moment between the two voices is short. A voice the listener
         // chose themselves is heard at once, as ever.
+        //
+        // So does a voice on the phone when the cloud's can't be reached any more: what it had
+        // already sent is heard first.
         val now = voice
-        val arrived = now != null && now.pack !in readyAtOpen && tuned?.copy(voice = now) == Tuning(now, language, phoneVoiceLanguage)
-        if (arrived && running.playback.value.playWhenReady) {
+        val same = tuned?.copy(voice = now) == Tuning(now, language, phoneVoiceLanguage)
+        val arrived = same && now != null && now.pack !in readyAtOpen
+        val lost = same && lostTheCloud()
+        if ((arrived || lost) && running.playback.value.playWhenReady) {
             if (arriving?.isActive == true) return
+            if (lost) sayWhoReadsOn()
             val from = running.location.value.utteranceLocator
             arriving = scope.launch {
-                launch { context.voices.preload(now) }
+                now?.let { launch { context.voices.preload(it) } }
                 // The next sentence has begun (or the listener paused): the place to change voices.
                 val next = combine(running.location, running.playback) { at, playback -> at.utteranceLocator to playback.playWhenReady }
                     .first { (at, playing) -> at != from || !playing }
@@ -1024,6 +1063,27 @@ internal class ReadAloud(
         }
         arriving?.cancel()
         arriving = null
+        switchVoice(running, null)
+    }
+
+    /** The voice that is reading speaks from the cloud, and can't be reached (or paid for) any more. */
+    private fun lostTheCloud(): Boolean = tuned?.voice?.pack == CLOUD_PACK && voice?.pack != CLOUD_PACK && !context.voices.cloud.state.value.up
+
+    /** Says why the voice changes, and to which. */
+    private fun sayWhoReadsOn() {
+        val name = voice?.let { ref -> context.voices.pack(ref.pack)?.voice(ref.voice)?.name } ?: context.getString(R.string.voice_phone)
+        Toast.makeText(context, context.getString(R.string.cloud_reads_on, name), Toast.LENGTH_LONG).show()
+    }
+
+    /** The cloud's voice has stopped, with nothing more to hear of it: a voice on the phone reads on, from the sentence it was on. */
+    private fun readOnFromThePhone(running: TtsNavigator<*, *, *, *>) {
+        val said = arriving?.isActive == true
+        arriving?.cancel()
+        arriving = null
+        tune(context.library.state.value, context.resources.configuration.locales[0]?.toLanguageTag())
+        // (The cloud still says it can speak: it isn't asked the same thing over and over.)
+        if (voice?.pack == CLOUD_PACK) return fail(context.getString(R.string.voice_fell_back))
+        if (!said) sayWhoReadsOn()
         switchVoice(running, null)
     }
 
@@ -1298,6 +1358,8 @@ internal class ReadAloud(
         tts?.close()
         tts = null
         tuned = null
+        following?.cancel()
+        lookahead = null
         focus.release()
         listen.active = false
         listen.playing = false

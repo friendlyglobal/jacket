@@ -1,5 +1,6 @@
 package io.github.friendlyglobal.jacket.ui.home
 
+import io.github.friendlyglobal.jacket.ui.AdaptiveSheet
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -92,7 +93,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.mutableStateOf
@@ -420,7 +420,7 @@ private fun YoursPage(index: Int, pager: PagerState, settings: Settings, onSetti
     }
 
     if (choosingVoice) {
-        ModalBottomSheet(onDismissRequest = { choosingVoice = false }) {
+        AdaptiveSheet(onGone = { choosingVoice = false }) {
             VoicePicker(
                 language = language, settings = settings, onSettings = onSettings,
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
