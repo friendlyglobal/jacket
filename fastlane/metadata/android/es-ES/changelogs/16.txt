@@ -1,0 +1,6 @@
+Jacket 1.7
+• Una nueva voz brasileña para el portugués, y todas las voces naturales hacen pausas como quien lee
+• Para plegables abiertos: los paneles se dividen en el pliegue, un tirador los ajusta, y texto, índice y voces se abren junto a la página
+• Más sitio para tus libros, y un minirreproductor
+• Mientras carga, el móvil prepara las próximas horas de escucha
+• Opcional: voces en la nube de Google, con tu clave. Desactivado hasta que la añadas

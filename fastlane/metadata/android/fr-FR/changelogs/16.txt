@@ -1,0 +1,6 @@
+Jacket 1.7
+• Une nouvelle voix brésilienne pour le portugais, et des pauses de lecteur pour toutes les voix naturelles
+• Pliables ouverts : les volets se séparent au pli, une poignée les ajuste, et texte, sommaire et voix s'ouvrent à côté de la page
+• Plus de place pour vos livres, et un mini-lecteur
+• En charge, le téléphone prépare les prochaines heures d'écoute
+• En option : les voix cloud de Google, avec votre clé. Désactivé sans clé

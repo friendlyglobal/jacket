@@ -39,7 +39,7 @@ IN JOUW TAAL
 Nederlands, Engels, Spaans, Braziliaans-Portugees, Frans, Italiaans, Duits, Pools, Russisch, Oekraïens, Turks, Arabisch, Hindi, Indonesisch, Japans, Koreaans, en vereenvoudigd en traditioneel Chinees.
 
 PRIVACY
-• Alleen online voor één ding: Jacket downloadt één keer een stem van GitHub, als je dat goedvindt. Er wordt niets geüpload, en de boeken die je erin opent kunnen geen verbinding met het netwerk maken. De stemmen spreken op je telefoon zelf.
+• Alleen online voor een stem, en alleen als jij het vraagt: om er één keer een van GitHub te downloaden, of voor de cloudstemmen van Google met je eigen sleutel, waarbij elke gelezen zin naar Google gaat. Dat staat uit tot je een sleutel toevoegt. Je boeken kunnen niet bij het netwerk.
 • Geen accounts, geen advertenties, geen analyses, geen tracking.
 • Back-up naar een bestand naar keuze: je boekenlijst, posities, bladwijzers, markeringen en instellingen (niet de boekbestanden zelf).
 • Gratis en opensource onder de Apache License 2.0: https://github.com/friendlyglobal/jacket
